@@ -3,24 +3,18 @@ version: 1
 site:
   title: "API Score telco"
   structure:
-    - type: section
-      key: section-telco-risk
-      title: "API Score telco"
-      path: telco-risk
+    - type: space
+      key: space-telco-risk-es
+      title: "Español"
+      path: es
       default: true
-      children:
-        - type: space
-          key: space-telco-risk-es
-          title: "Español"
-          path: es
-          default: true
-          content:
-            directory: ./es
-            language: es
-        - type: space
-          key: space-telco-risk-en
-          title: "English"
-          path: en
-          content:
-            directory: ./en
-            language: en
+      content:
+        directory: ./es
+        language: es
+    - type: space
+      key: space-telco-risk-en
+      title: "English"
+      path: en
+      content:
+        directory: ./en
+        language: en
