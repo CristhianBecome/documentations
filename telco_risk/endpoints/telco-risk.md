@@ -26,18 +26,9 @@ Authorization: Bearer <tu_jwt_token>
 
 ## Prerrequisitos del contrato
 
-Antes de llamar al endpoint, el contrato debe tener el servicio habilitado y cupo disponible. Become carga esta configuración; el integrador no escribe estas columnas.
+Asegúrate de tener contratado el contrato con el servicio Score telco y con cupo disponible. Si el contrato no incluye el servicio o no tiene cupo, la API responde **403** y no evalúa el número.
 
-| Columna | Tipo | Uso |
-|---|---|---|
-| `can_telco_risk` | bool | `true` para habilitar el servicio |
-| `max_telco_risk` | int | Tope de evaluaciones |
-| `count_telco_risk` | int | Consumo. Lo incrementa la API cuando la evaluación pasa el control de contrato |
-| `telco_risk_pilar_extra` | JSON array o `null` | Pilares extra. `null` o `[]` dejan solo los 4 pilares telco |
-
-Sin `can_telco_risk`, o con `count_telco_risk` igual a `max_telco_risk`, la API responde **403** y no evalúa el número.
-
-Si el contrato necesita un pilar de negocio (fecha CRM u otra fecha), solicítelo antes de enviarlo en el body. Ver [Pilares adicionales](pilares-extra.md).
+Si el contrato tiene un pilar extra configurado, envía en el body el campo que Become te indicó. Ver [Pilares adicionales](pilares-extra.md).
 
 ## Body
 
@@ -59,9 +50,9 @@ Use este body cuando el contrato no tiene pilares extra.
 | `phone_number` | string | Sí | Número nacional o con prefijo. Vacío o ausente responde **412** |
 | `phone_prefix` | string | No | Sin `+`. Default `57`. Si el número ya empieza por el prefijo, no se duplica |
 
-### Con pilar CRM ya configurado
+### Con un pilar extra ya configurado
 
-El nombre del campo es el `campo` cargado en el contrato. El ejemplo canónico es `fecha_actualizacion_crm`.
+El nombre del campo es el del pilar extra configurado en el contrato. En este ejemplo, `fecha_actualizacion_crm`.
 
 ```json
 {
@@ -83,7 +74,7 @@ Si ese pilar tiene `requerido: false`, se puede enviar la fecha en `null`:
 }
 ```
 
-### Con fecha requerida y CRM opcional
+### Con pilar de fecha requerido y pilar extra opcional
 
 ```json
 {
@@ -367,8 +358,8 @@ El último mensaje usa el nombre del campo requerido por el contrato. `fecha_ape
 ## Guía rápida
 
 1. Obtenga el token con grant `standalone:telco` en [Autenticación JWT](auth.md).
-2. Confirme con Become que el contrato tiene `can_telco_risk` y cupo.
-3. Si necesita CRM u otra fecha de negocio, envíe la [solicitud de pilar adicional](pilares-extra.md). No asuma que el campo existe en el body hasta que Become confirme la carga.
+2. Asegúrate de tener contratado el contrato con el servicio y con cupo.
+3. Si necesitas un pilar extra configurado, envía la [solicitud de pilar adicional](pilares-extra.md). No asumas que el campo existe en el body hasta que Become confirme la carga.
 4. Llame `POST /api/v1/telcoRisk` con los campos acordados.
 5. Lea siempre `score_puntos`, `nivel_riesgo`, `accion_recomendada`, `linea_rechazada`, `politica_linea.atender` y `desglose`.
 6. No reintente un 200 con `linea_rechazada: true` como si fuera un error transitorio: es una decisión de riesgo.

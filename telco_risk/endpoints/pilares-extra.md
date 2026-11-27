@@ -19,12 +19,12 @@ Hasta que Become confirme la carga, no envíe ese campo en [`POST /telcoRisk`](t
 
 `telco_risk_pilar_extra` es un array. No es el body de la API pública. El orden de evaluación es: primero todos los `cruzado_telco`, después los `fecha`. Al sumar pesos, los cuatro pilares telco se redistribuyen para que los techos sigan sumando 100.
 
-### Solo CRM (`cruzado_telco`)
+### Solo pilar extra configurado
 
 ```json
 [
   {
-    "nombre": "Contexto Apollo CRM",
+    "nombre": "Pilar extra",
     "peso": 30,
     "piso": -10,
     "campo": "fecha_actualizacion_crm",
@@ -148,12 +148,12 @@ Con peso 20, los techos telco quedan en **36 / 20 / 12 / 12**.
 
 Sin `fecha_apertura_producto` la API responde **412**.
 
-### CRM y fecha juntos
+### Pilar extra y fecha juntos
 
 ```json
 [
   {
-    "nombre": "Contexto Apollo CRM",
+    "nombre": "Pilar extra",
     "peso": 20,
     "piso": -10,
     "campo": "fecha_actualizacion_crm",
@@ -227,11 +227,11 @@ Asunto: Solicitud pilar extra telcoRisk — contrato 123
 Contrato: 123 (compañía ACME)
 Ambiente: pruebas primero, luego producción
 Tipo: cruzado_telco
-Nombre en desglose: Contexto Apollo CRM
+Nombre en desglose: Pilar extra
 Campo en el body: fecha_actualizacion_crm (YYYY-MM-DD o null)
 Requerido: false
 Peso: 30 (piso -10)
-Reglas: usar plantilla Become Apollo (doble_evento → estabilidad)
+Reglas: usar la plantilla de pilar extra de Become (doble_evento → estabilidad)
 
 Tras activar, el backend enviará:
 POST /api/v1/telcoRisk

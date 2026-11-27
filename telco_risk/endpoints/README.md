@@ -9,7 +9,7 @@ La API Score telco proporciona los siguientes endpoints principales:
 - **POST** [`/telcoRisk`](telco-risk.md) - Evaluar el riesgo de un número móvil (`grant_type`: `standalone:telco`)
 
 ## Configuración
-- [Pilares adicionales](pilares-extra.md) - Solicitar a Become un pilar `cruzado_telco` o `fecha` en el contrato
+- [Pilares adicionales](pilares-extra.md) - Solicitar a Become un pilar extra configurado en el contrato
 
 ## URLs base por ambiente
 
