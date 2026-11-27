@@ -6,7 +6,7 @@ The Score telco API exposes the following endpoints:
 - **POST** `/auth` - Obtain a JWT access token (`grant_type`: `standalone:telco`)
 
 ## Risk evaluation
-- **POST** [`/telcoRisk`](telco-risk.md) - Evaluate the risk of a mobile number (`grant_type`: `standalone:telco`)
+- **POST** [`/telcoRisk`](telco-risk.md) - Evaluate the risk of a mobile number (`grant_type`: `standalone:telco`, scope `full_access`)
 
 ## Configuration
 - [Extra pillars](pilares-extra.md) - Ask Become to configure an extra pillar on the contract

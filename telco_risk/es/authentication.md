@@ -9,7 +9,7 @@ Para acceder a la API Score telco, es necesario autenticarse utilizando un token
 3. **Generar token:** Utiliza el endpoint `/auth` enviando credenciales y el `grant_type` específico de ese recurso
 4. **Usar token:** Incluye el JWT en el header `Authorization: Bearer <token>` de las solicitudes a ese recurso
 
-> El `grant_type` de cada endpoint se documenta en la página del recurso correspondiente. Para los endpoints de esta API, el valor requerido es `standalone:telco`.
+> El `grant_type` de cada endpoint se documenta en la página del recurso correspondiente. Para los endpoints de esta API, el valor requerido es `standalone:telco`. El token de `POST /telcoRisk` también debe incluir el scope `full_access`.
 
 ## Flujo de autenticación
 

@@ -9,7 +9,7 @@ To access the Score telco API, authenticate with a JWT access token. The authent
 3. **Issue a token:** Call `/auth` with your credentials and the `grant_type` for that resource
 4. **Use the token:** Send the JWT in the `Authorization: Bearer <token>` header on requests to that resource
 
-> The `grant_type` for each endpoint is documented on that resource's page. For the endpoints in this API, the required value is `standalone:telco`.
+> The `grant_type` for each endpoint is documented on that resource's page. For the endpoints in this API, the required value is `standalone:telco`. The token for `POST /telcoRisk` must also include the scope `full_access`.
 
 ## Authentication flow
 

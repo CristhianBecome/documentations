@@ -6,14 +6,16 @@ The client does not send provider addons. The server sets them.
 
 ## POST `/telcoRisk`
 
-**Required grant type:** `standalone:telco`
+**Required grant type:** `standalone:telco`  
+**Required scope:** `full_access`
 
-Request the token with **POST** [`/auth`](auth.md) and `"grant_type": "standalone:telco"` before calling this endpoint. The JWT must belong to the same company that owns the `contract_id`.
+Request the token with **POST** [`/auth`](auth.md) and `"grant_type": "standalone:telco"` before calling this endpoint. The JWT must include scope `full_access` and belong to the same company that owns the `contract_id`.
 
 | Item | Value |
 |---|---|
 | Method / path | `POST /api/v1/telcoRisk` |
 | Auth | `Authorization: Bearer <access_token>` |
+| Scope | `full_access` |
 | Grant | `standalone:telco` |
 | Content-Type | `application/json` |
 
@@ -188,7 +190,7 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/telcoRisk' \
 | `accion_recomendada` | string | Band action, or the `politica_linea` action when it applies |
 | `linea_rechazada` | bool | `true` when the line-type policy rejects the number |
 | `politica_linea` | object | Always present. See [Line type policy](#line-type-policy) |
-| `desglose` | array | Pillars (weights sum to 100), extras, and the `Tipo de línea` block when it applies |
+| `desglose` | array | Pillars (weights sum to 100), extras, and the `Tipo de línea` block when the client must act. That block is not a fifth pillar: `peso` is `null` |
 
 ### Risk bands
 
@@ -206,6 +208,14 @@ If `politica_linea.atender` is `true` and the policy includes `accion`, that tex
 ## Line type policy
 
 `politica_linea` is always present in `result`. Check `atender` and `linea_rechazada` even when the pillar score is Bajo.
+
+`politica_linea` and the `Tipo de línea` block in `desglose` are the same policy in two shapes. They are not two different rules, and the block is not a fifth pillar. Pillar 4 (`Patrones ocultos`) stays limited to the boomerang pattern and the silent swap. The 45 / 25 / 15 / 15 weights are not redistributed because of line type.
+
+| | `politica_linea` | `Tipo de línea` block in `desglose` |
+|---|---|---|
+| Role | Operational decision for the client | Audit of the points added to the score |
+| Presence | Always, including `MOBILE` | Only when the client must act (`atender`, points greater than 0, or rejection) |
+| Fifth pillar? | No | No. `peso` is `null` |
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -359,7 +369,7 @@ The last message uses the field name required by the contract. `fecha_apertura_p
 
 ## Quick guide
 
-1. Get a token with grant `standalone:telco` from [JWT authentication](auth.md).
+1. Get a token with grant `standalone:telco` and scope `full_access` from [JWT authentication](auth.md).
 2. Make sure the contract is contracted for the service and still has quota.
 3. If you need a configured extra pillar, send the [extra pillar request](pilares-extra.md). Do not assume the field exists in the body until Become confirms it is loaded.
 4. Call `POST /api/v1/telcoRisk` with the agreed fields.
