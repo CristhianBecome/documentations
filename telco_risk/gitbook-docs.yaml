@@ -1,12 +1,26 @@
 $schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
 site:
-  title: API Score telco
+  title: "API Score telco"
   structure:
-    - type: space
-      key: space-telco-risk
-      title: API Score telco
+    - type: section
+      key: section-telco-risk
+      title: "API Score telco"
       path: telco-risk
       default: true
-      content:
-        directory: ./
-        language: es
+      children:
+        - type: space
+          key: space-telco-risk-es
+          title: "Español"
+          path: es
+          default: true
+          content:
+            directory: ./es
+            language: es
+        - type: space
+          key: space-telco-risk-en
+          title: "English"
+          path: en
+          content:
+            directory: ./en
+            language: en
