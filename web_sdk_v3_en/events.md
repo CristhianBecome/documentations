@@ -112,7 +112,7 @@ Emitted once per document side, when that side is captured. It does not wait for
 
 #### `livenessResult` Payload
 
-Emitted for each automatic or redirect liveness attempt, with the validation outcome. It is separate from `stepLifecycleEvent` for `liveness`, which only reports that the step started or finished. Manual selfie capture does not emit it.
+Emitted for each automatic liveness attempt, with the validation outcome. `livenessType` names the liveness method of your contract; treat it as informational. It is separate from `stepLifecycleEvent` for `liveness`, which only reports that the step started or finished. Manual selfie capture does not emit it.
 
 ```typescript
 {
@@ -155,6 +155,8 @@ Emitted when the API accepts the verification submission. `data` is the response
 ```
 
 #### `atdpDeclined` Payload
+
+When your contract requires the person to acknowledge the terms (the checkbox on that step), the step has no decline button and this event is not emitted.
 
 ```typescript
 {
@@ -216,6 +218,8 @@ Emitted for fatal or blocking errors. Dispatched as a separate `CustomEvent` (no
 #### Error codes
 
 - `CONFIG_FETCH_FAILED` — Startup failed. This includes a private-config HTTP failure and a rejected startup check (missing `contractId`, missing or malformed `accessToken`, or missing `userId` for reverification). `message` is the diagnostic (`HTTP 401`, `Missing contractId`, `Missing accessToken`, `Invalid or malformed accessToken`, `Request timeout`, and so on). `status` is the HTTP status when the failure was an HTTP response. `retryable` is true for timeouts, network failures, HTTP 429, and HTTP 5xx.
+- `USER_ALREADY_EXISTS` — Onboarding with a `userId` your company already has an active identity for. The flow does not start. `retryable` is false.
+- `USER_NOT_FOUND` — Reverification with a `userId` your company has no active identity for. The flow does not start. `retryable` is false.
 - `PUBLIC_CONFIG_FETCH_FAILED` — Public config fetch failed
 - `FRAME_UNAVAILABLE` — The verification frame did not start within 15 seconds, usually because your page's `Content-Security-Policy` does not allow `https://websdk.svi.becomedigital.net` in `frame-src`, or the network blocked it. `retryable` is true. See [Troubleshooting](troubleshooting.md#common-issues).
 - `CONTAINER_TOO_SMALL` — The element is smaller than the flow can be shown in. The event also carries `size`, `minimum` and `recommended`, each `{ width, height }` in pixels. It is emitted once each time the element becomes too small, and the flow resumes by itself when it is large enough. See [Layout](web-sdk.md#layout).

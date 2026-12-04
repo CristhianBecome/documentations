@@ -50,9 +50,9 @@ sdk.setConfig({
 |--------|-------------|-------------|
 | `theming` | Colors, fonts, spacing, visual language | `appearance`, `colors.light/dark`, `typography.fontFamily`, `density`, `radius`, `shadows`, `container.size` |
 | `components` | Control presentation | `button.size`, `input.labelStyle` (`outside`, `static-top`, `floating`), `input.size`, `stepper.variant`, `stepper.position`, `closeButton.variant`, `errorBox.variant` |
-| `branding` | Logo and branding assets | `logo.url`, `logo.position`, `logo.size`, `logo.opacity`, `logo.shadow`, `logo.radius` |
+| `branding` | Logo and branding assets | `logo.url`, `logo.position`, `logo.size`, `logo.opacity`, `logo.scale`, `logo.shadow`, `logo.radius` |
 | `texts` | Internationalized text strings | Organized by locale and namespace. See [Texts and locales](#texts-and-locales) |
-| `ui` | Presentation and confirmation toggles | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `showStatusIcons`, `atdpVariant`, `presentation` |
+| `ui` | Presentation and confirmation toggles | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `atdpVariant`, `presentation`, `lists` |
 
 ## Theme mode
 
@@ -81,11 +81,64 @@ The `system` value is an **opt-in behavior** for clients that want the SDK to fo
 
 Each palette (`theming.colors.light`, `theming.colors.dark`) accepts the keys listed in the [API reference](api.md#theming). A key you leave out keeps the SDK default.
 
-Colors are not derived from each other. When you change `primary`, also set `primaryHover`, `primaryActive`, and `primaryText`, or the hover, pressed, and label colors keep the SDK defaults.
+When you change `primary`, also set `primaryHover`, `primaryActive`, and `primaryText`, or the hover, pressed, and label colors keep the SDK defaults. The secondary and text action buttons follow `primary` until you give them their own colors (see [Buttons](#buttons)).
 
 **Error text color**: error messages use `theming.colors.light.textError` and `theming.colors.dark.textError`. When you don't set them, error messages use the palette's `text` color.
 
+**Text colors**: three keys color the copy. `text` is the body, `textTitle` the step and dialog headings, and `textMuted` the descriptions, subtitles and tips. When you don't set `textTitle`, headings use `text`.
+
 `theming.colors.light.shadow` and `theming.colors.dark.shadow` tint every shadow with a hex color, for example your brand color. Each mode uses its own palette's value. Leave them out and shadows stay neutral black.
+
+## Buttons
+
+The SDK has three kinds of button, by what the action is:
+
+| Role | Used for | Default look |
+|------|----------|--------------|
+| `primary` | The main action of a screen (Continue, Start) | `contained` |
+| `secondary` | The alternative action (Retake, Decline, Cancel) | `outlined` |
+| `tertiary` | Text-style actions, such as retrying a step | `ghost` |
+
+How a role looks is independent of what it is. Each role has a variant for each state, in `components.button`: `<role>Variant` at rest, `<role>HoverVariant` while hovered, and `<role>ActiveVariant` while pressed. A state you don't set keeps the one before it, so setting only `secondaryVariant: 'ghost'` makes secondary actions ghost buttons in every state.
+
+| Variant | Background | Text | Border |
+|---------|------------|------|--------|
+| `contained` | The state's color | The state's text color | None |
+| `outlined` | The card surface, tinted while hovered or pressed | The state's color | The state's color |
+| `ghost` | None, tinted while hovered or pressed | The state's color | None |
+
+The state's color is `<role>` at rest, `<role>Hover` while hovered, and `<role>Active` while pressed, and the text colors are `<role>Text`, `<role>HoverText`, and `<role>ActiveText`. Text colors only apply to `contained` states. A button keeps its size when a state changes variant.
+
+A blue button with white text that turns into a blue outline on hover:
+
+```js
+sdk.setConfig({
+  theming: { colors: { light: { primary: '#1d4ed8', primaryHover: '#1d4ed8', primaryActive: '#1d4ed8', primaryText: '#ffffff' } } },
+  components: { button: { primaryHoverVariant: 'outlined' } },
+});
+```
+
+A yellow button with blue text that inverts on hover:
+
+```js
+sdk.setConfig({
+  theming: { colors: { light: {
+    primary: '#facc15', primaryText: '#1e3a8a',
+    primaryHover: '#1e3a8a', primaryActive: '#1e3a8a', primaryHoverText: '#facc15',
+  } } },
+});
+```
+
+Secondary actions as ghost buttons in your own color:
+
+```js
+sdk.setConfig({
+  theming: { colors: { light: { secondary: '#7c3aed', secondaryHover: '#6d28d9' } } },
+  components: { button: { secondaryVariant: 'ghost' } },
+});
+```
+
+The danger buttons of the confirmation dialog and the close control keep their own colors: `danger` and `dangerText`, and [`components.closeButton`](#stepper-and-close-control).
 
 ## Gradient fills
 
@@ -179,7 +232,13 @@ sdk.setConfig({
 
 ## Logo
 
-`branding.logo.url` shows your logo at the top of the card, at `branding.logo.position` and `branding.logo.size`. The logo corner is `branding.logo.radius` (shipped `lg`, 16px) and its elevation is `branding.logo.shadow`: `none` (default), `xs`, `sm`, `md`, or `lg`, the same scale as buttons. Neither follows `radius.card` or `shadows.card`. The logo shadow uses the shadow color too.
+`branding.logo.url` shows your logo at the top of the card, at `branding.logo.position` and `branding.logo.size`. `logo.size` is the height of that slot: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px, `xl` 56px. The width follows the image, up to 3.25 times the height, and the header keeps the mark clear of the close control. A square mark stays the same size it had before. A wide mark uses the full height, so it is no longer squeezed into a short strip.
+
+`branding.logo.scale` (default `1`) enlarges the artwork inside that same slot, from `1` to `1.4`. Use it when the file itself has an empty margin: the drawing grows and that margin is what leaves the slot. The proportions stay the same. A value outside `1`–`1.4` is drawn at the nearest end. `1` leaves the file as it is.
+
+A transparent `logo.background` does not inset the artwork. A color fills the slot and adds padding around the image.
+
+The logo corner is `branding.logo.radius` (shipped `lg`, 16px) and its elevation is `branding.logo.shadow`: `none` (default), `xs`, `sm`, `md`, or `lg`, the same scale as buttons. Neither follows `radius.card` or `shadows.card`. The logo shadow uses the shadow color too.
 
 ## Card size and density
 
@@ -193,6 +252,16 @@ sdk.setConfig({
 sdk.setConfig({
   ui: { showStatusIcons: true },
   theming: { colors: { light: { textError: '#5b6478' } } },
+});
+```
+
+## Prepare tips
+
+`ui.lists.variant` (default `default`) sets how the tips on the document and selfie screens are drawn. `default` marks each tip with a dot, `ordered` numbers them, and `unordered` draws a bulleted list. The tip texts stay the same, and other lists are unchanged.
+
+```javascript
+sdk.setConfig({
+  ui: { lists: { variant: 'ordered' } },
 });
 ```
 
@@ -227,6 +296,7 @@ The welcome screen outlines the verification: a numbered list of what the person
 | `intro.prepare.title` | Panel heading |
 | `intro.prepare.items.document.title` | Shown when the flow includes the document steps |
 | `intro.prepare.items.lighting.title` | Shown when the flow includes the document capture or the selfie |
+| `intro.prepare.items.camera.title` | Shown when the flow includes the document capture or the selfie. Tells the user the camera will be requested |
 
 An empty description is not shown.
 

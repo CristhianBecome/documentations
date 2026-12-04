@@ -111,7 +111,7 @@ Se emite una vez por lado del documento, en el momento en que ese lado se captur
 
 #### Payload de `livenessResult`
 
-Se emite en cada intento de liveness automático o por redirección, con el resultado de la validación. Es independiente de `stepLifecycleEvent` para `liveness`, que solo informa que el paso empezó o terminó. La captura manual de selfie no lo emite.
+Se emite en cada intento de liveness automático, con el resultado de la validación. `livenessType` indica el método de liveness de tu contrato; trátalo como informativo. Es independiente de `stepLifecycleEvent` para `liveness`, que solo informa que el paso empezó o terminó. La captura manual de selfie no lo emite.
 
 ```typescript
 {
@@ -154,6 +154,8 @@ Se emite cuando la API acepta el envío de la verificación. `data` es la respue
 ```
 
 #### Payload de `atdpDeclined`
+
+Cuando tu contrato exige que la persona confirme los términos (la casilla de ese paso), el paso no tiene botón de declinar y este evento no se emite.
 
 ```typescript
 {
@@ -217,6 +219,8 @@ Emitido para errores fatales o de bloqueo. Despachado como `CustomEvent` separad
 #### Códigos de error
 
 - `CONFIG_FETCH_FAILED` — Startup falló. Incluye falla HTTP de private-config y startup check rechazado (falta `contractId`, falta o malformado `accessToken`, o falta `userId` para reverificación). `message` es el diagnóstico (`HTTP 401`, `Missing contractId`, `Missing accessToken`, `Invalid or malformed accessToken`, `Request timeout`, etc). `status` es el status HTTP cuando la falla fue respuesta HTTP. `retryable` es true para timeouts, fallas de red, HTTP 429, y HTTP 5xx.
+- `USER_ALREADY_EXISTS` — Onboarding con un `userId` que tu compañía ya tiene como identidad activa. El flujo no inicia. `retryable` es false.
+- `USER_NOT_FOUND` — Reverificación con un `userId` que tu compañía no tiene como identidad activa. El flujo no inicia. `retryable` es false.
 - `PUBLIC_CONFIG_FETCH_FAILED` — Falló fetch de public config
 - `FRAME_UNAVAILABLE` — El frame de la verificación no arrancó en 15 segundos, normalmente porque el `Content-Security-Policy` de tu página no permite `https://websdk.svi.becomedigital.net` en `frame-src`, o la red lo bloqueó. `retryable` es true. Ver [Troubleshooting](troubleshooting.md#problemas-comunes).
 - `CONTAINER_TOO_SMALL` — El elemento es más pequeño de lo que el flujo necesita para mostrarse. El evento trae también `size`, `minimum` y `recommended`, cada uno `{ width, height }` en píxeles. Se emite una vez cada vez que el elemento se vuelve demasiado pequeño, y el flujo continúa solo cuando es lo bastante grande. Ver [Layout](web-sdk.md#layout).

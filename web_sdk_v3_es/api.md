@@ -42,6 +42,7 @@ Configúralos como atributos HTML, o con `setAttribute()` antes o después de a�
 | `contract-id` | Sí | | Identificador del contrato |
 | `access-token` | Sí | | Token de acceso JWT, generado por tu backend. Ver [Generar el access token](integration-guide.md#generar-el-access-token) |
 | `user-id` | En `reverification` | | Identificador de usuario |
+| `customer-id` | | | Identificador de cliente. Si está presente, se envía como `customer_id` con la verificación |
 | `flow` | | `onboarding` | `onboarding`, `reverification` |
 | `locale` | | `es` | Locale de los textos. Ver [Textos y locales](customization.md#textos-y-locales) |
 | `country` | | | Código ISO 3166 alpha-2, o una lista separada por comas. Ver [Valores de runtime](#valores-de-runtime) |
@@ -57,7 +58,7 @@ Configúralos como atributos HTML, o con `setAttribute()` antes o después de a�
 | `theme-mode` | | `light` | `light`, `dark`, `system`. Un valor inválido usa `light` |
 | `loading-text` | | `Cargando...` | Texto bajo el spinner mientras carga la configuración |
 
-**Alias.** Cada atributo también se lee con su nombre camelCase: `contractId`, `accessToken`, `userId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`. Los nombres de atributos HTML no distinguen mayúsculas, así que `themeMode` y `thememode` son el mismo atributo. Cuando el atributo kebab-case está presente, tiene precedencia.
+**Alias.** Cada atributo también se lee con su nombre camelCase: `contractId`, `accessToken`, `userId`, `customerId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`. Los nombres de atributos HTML no distinguen mayúsculas, así que `themeMode` y `thememode` son el mismo atributo. Cuando el atributo kebab-case está presente, tiene precedencia.
 
 **Cambiar atributos después del inicio.** `theme-mode` cambia la paleta en el lugar. Cambiar cualquier otro atributo de la tabla reinicia el elemento: se cierra el flujo abierto y la verificación empieza de nuevo desde el primer paso con los nuevos valores. Quitar el elemento de la página y volver a añadirlo también empieza de nuevo.
 
@@ -118,7 +119,7 @@ Renderiza un botón y abre el flujo cuando se hace click. Ejecuta el mismo flujo
 
 ### Atributos
 
-El botón lee los mismos atributos de runtime que `<become-kyc-sdk>` (`contract-id`, `access-token`, `user-id`, `flow`, `locale`, `country`, `state`, `doc-type`, `national-id-type`, `national-id-type-choices`, `document-number`, `phone-number-enc`, `redirect-url`, `webhook-url`, `theme-mode`), con estas diferencias y añadidos:
+El botón lee los mismos atributos de runtime que `<become-kyc-sdk>` (`contract-id`, `access-token`, `user-id`, `customer-id`, `flow`, `locale`, `country`, `state`, `doc-type`, `national-id-type`, `national-id-type-choices`, `document-number`, `phone-number-enc`, `redirect-url`, `webhook-url`, `theme-mode`), con estas diferencias y añadidos:
 
 | Atributo | Default | Descripción |
 |----------|---------|-------------|
@@ -135,6 +136,7 @@ Los valores se leen al hacer click en el botón, así que cambiar un atributo ti
 |-------|-----------|
 | `token`, `data-access-token` | `access-token` |
 | `data-user-id` | `user-id` |
+| `data-customer-id` | `customer-id` |
 | `flowId` | `flow` |
 | `theme` | `theme-mode` |
 | `language` | `locale` |
@@ -148,6 +150,7 @@ Cuando hay varios nombres presentes, el atributo kebab-case tiene precedencia. L
 | `contractId` | `string \| null` | Refleja `contract-id` |
 | `accessToken` | `string \| null` | Refleja `access-token` |
 | `userId` | `string \| null` | Refleja `user-id` |
+| `customerId` | `string \| null` | Refleja `customer-id`. También se lee de `customerid` y `data-customer-id` |
 | `flow` | `string \| null` | Refleja `flow` |
 | `mode` | `string` | Refleja `mode`. Devuelve `overlay` si no está configurado |
 | `redirectUrl` | `string \| null` | Refleja `redirect-url` |
@@ -210,6 +213,7 @@ La página alojada lee los mismos valores de runtime como query parameters. Usa 
 | `contractId` | Sí | `contract-id` |
 | `accessToken` | Sí | `access-token` |
 | `userId` | En `reverification` | `user-id` |
+| `customerId` | | `customer-id` |
 | `flow` | | `flow` |
 | `locale` | | `locale` |
 | `country` | | `country` |
@@ -235,7 +239,8 @@ Reglas que aplican a los atributos y a los parámetros de la página alojada.
 | Valor | Regla |
 |-------|-------|
 | `flow` | Cualquier valor distinto de `reverification` ejecuta `onboarding` |
-| `user-id` | Opcional en `onboarding`; el backend genera uno cuando falta. Requerido en `reverification`, donde el startup falla sin él |
+| `user-id` | Opcional en `onboarding`; el backend genera uno cuando falta. Requerido en `reverification`, donde el startup falla sin él. Cuando está presente, el startup lo verifica contra las identidades de tu compañía: onboarding se detiene con `USER_ALREADY_EXISTS` si ya tiene una, y reverificación se detiene con `USER_NOT_FOUND` si no tiene ninguna. Las identidades de otras compañías no cuentan |
+| `customer-id` | Opcional. Si está presente, `newIdentity` y la reverificación lo envían como `customer_id`. Si se omite, esas peticiones no cambian |
 | `country` | Un código válido omite el paso de país. Varios códigos (`CO,MX`) limitan el paso de país a esos. Los códigos inválidos se descartan con un `become-kyc:warning` |
 | `doc-type` | Un tipo válido omite el paso de tipo de documento. Varios tipos limitan el paso a esos. Los tipos inválidos se descartan con un warning |
 | `state` | Se usa solo cuando el país es `US` y el código es un estado válido de EE. UU. En otro caso se descarta con un warning |
@@ -287,14 +292,17 @@ La guía de estas opciones, con ejemplos y el orden de resolución, es [customiz
 
 | Grupo | Claves |
 |-------|--------|
-| Marca | `primary`, `primaryHover`, `primaryActive`, `primaryText`, `secondary`, `secondaryHover`, `secondaryText` |
+| Marca | `primary` (también el botón de acción principal), `iconAccent` (trazos de acento de las ilustraciones) |
+| Botón de acción principal | `primary`, `primaryHover`, `primaryActive`, `primaryText`, `primaryHoverText`, `primaryActiveText` |
+| Botón de acción secundaria | `secondary`, `secondaryHover`, `secondaryActive`, `secondaryText`, `secondaryHoverText`, `secondaryActiveText` |
+| Botón de acción de texto | `tertiary`, `tertiaryHover`, `tertiaryActive`, `tertiaryText`, `tertiaryHoverText`, `tertiaryActiveText` |
 | Estados | `success`, `successText`, `warning`, `warningText`, `danger`, `dangerText` |
 | Superficies | `surface`, `surfaceSunken`, `background` |
-| Texto | `text`, `textMuted`, `textSubtle`, `textError` |
+| Texto | `text` (cuerpo), `textTitle` (títulos), `textMuted` (descripciones, subtítulos, consejos), `textSubtle`, `textError` |
 | Bordes | `border`, `borderMuted`, `borderFocus`, `borderError` |
 | Sombra | `shadow` |
 
-Todas las claves excepto `textError` y `shadow` tienen un default en ambas paletas, y una clave que omites conserva su default. Una paleta no se deriva de `primary`: cuando cambias `primary`, configura también `primaryHover`, `primaryActive` y `primaryText`. `textError` y `shadow` no tienen default: `textError` sin configurar sigue a `text`, y `shadow` sin configurar mantiene las sombras en negro.
+Todas las claves tienen un default en ambas paletas, y una clave que omites conserva su default. `primaryHover` y `primaryActive` no se derivan de `primary`: cuando cambias `primary`, configúralas también. Los botones de acción secundaria y de texto siguen a tu `primary` y tu `primaryText` hasta que configures sus propias claves, y cada estado sigue al anterior (`secondaryHover` sigue a `secondary`, `secondaryActive` sigue a `secondaryHover`, y lo mismo con los colores de texto). `primaryHoverText` y `primaryActiveText` siguen a `primaryText` de la misma forma. `iconAccent` sigue a `secondaryText` cuando configuras solo esa clave, así las ilustraciones que coloreaste con ella conservan su color. Cómo usa sus colores cada estado del botón lo define su variante, consulta [Botones](customization.md#botones). `textTitle` y `textError` tienen como default el `text` de la paleta, y siguen a tu `text` cuando lo configuras sin ellas. `shadow` tiene como default `#000000`, que mantiene las sombras negras estándar. Cualquier otro color las tiñe.
 
 **Paints.** `paints.light.primary` y `paints.dark.primary` reemplazan el relleno plano de `primary` por un degradado en los botones rellenos y en las partes completadas del stepper. El texto, los bordes y el anillo de foco siguen usando `primary`.
 
@@ -314,6 +322,9 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 | `button.size` | `sm`, `md`, `lg` | `md` |
 | `button.widthMode` | `full`, `adaptive`, `custom` | `adaptive` |
 | `button.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' \| '%' \| 'vw' }` | Ancho del contenido. Se usa con `custom` |
+| `button.primaryVariant`, `button.primaryHoverVariant`, `button.primaryActiveVariant` | `contained`, `outlined`, `ghost`. Botón de acción principal en reposo, con hover, presionado | `contained` |
+| `button.secondaryVariant`, `button.secondaryHoverVariant`, `button.secondaryActiveVariant` | Los mismos valores. Botón de acción secundaria | `outlined` |
+| `button.tertiaryVariant`, `button.tertiaryHoverVariant`, `button.tertiaryActiveVariant` | Los mismos valores. Botón de acción de texto | `ghost` |
 | `input.labelStyle` | `outside`, `static-top`, `floating` | Según `appearance` |
 | `input.size` | `sm`, `md`, `lg` | `md` |
 | `stepper.show` | `boolean` | `true` |
@@ -329,10 +340,11 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 |-------|---------|---------|
 | `logo.url` | URL de la imagen. Vacío no muestra logo | `''` |
 | `logo.alt` | Texto alternativo | `''` |
-| `logo.size` | `xs`, `sm`, `md`, `lg` | `md` |
+| `logo.size` | `xs`, `sm`, `md`, `lg`, `xl`. Alto del recuadro: 24, 32, 40, 48 o 56px. El ancho sigue a la imagen | `md` |
 | `logo.position` | `top-left`, `top-center`, `top-right` | `top-center` |
 | `logo.background` | Color CSS | `transparent` |
 | `logo.opacity` | `0`–`1` | `1` |
+| `logo.scale` | `1`–`1.4`. Amplía el dibujo dentro del recuadro. Un valor fuera de ese rango se dibuja en el extremo más cercano | `1` |
 | `logo.shadow` | `none`, `xs`, `sm`, `md`, `lg` | `none` |
 | `logo.radius` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | `lg` |
 
@@ -348,7 +360,10 @@ Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Lo
 | `confirmations.close` | `boolean`. Pregunta antes de cerrar el flujo | `true` |
 | `hideIntroHeader` | `boolean`. Oculta el bloque de encabezado de la pantalla de bienvenida | `false` |
 | `hideIntroStep` | `boolean`. Deja la pantalla de bienvenida fuera del flujo | `false` |
+| `hideCaptureIntro` | `boolean`. Omite la pantalla de preparación del documento y abre la cámara directamente | `false` |
+| `hideLivenessIntro` | `boolean`. Omite la pantalla de preparación de la selfie e inicia la selfie directamente | `false` |
 | `showStatusIcons` | `boolean`. Muestra los íconos de Completado y Error | `false` |
+| `lists.variant` | `default`, `ordered`, `unordered`. Cómo se muestran los consejos del documento y la selfie | `default` |
 | `atdpVariant` | `inline`, `modal`. Cómo se muestran los términos de tratamiento de datos. Ver [Términos de tratamiento de datos](customization.md#términos-de-tratamiento-de-datos) | `inline` |
 | `presentation.contentAlignment` | `left`, `center`, `justify` | `center` |
 | `presentation.contentVerticalAlignment` | `top`, `center`, `bottom` | `top` |
