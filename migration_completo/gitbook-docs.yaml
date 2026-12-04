@@ -1,11 +1,10 @@
 $schema: https://api.gitbook.com/gitbook-docs.yaml
-version: 1
 site:
-  title: "API de Consulta de Migración Colombia"
+  title: API de Consulta de Migración Colombia
   structure:
     - type: space
       key: space-migration-completo-es
-      title: "Español"
+      title: Español
       path: es
       default: true
       content:
@@ -13,7 +12,7 @@ site:
         language: es
     - type: space
       key: space-migration-completo-en
-      title: "English"
+      title: English
       path: en
       content:
         directory: ./en
