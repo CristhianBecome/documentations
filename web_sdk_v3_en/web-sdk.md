@@ -123,7 +123,7 @@ The component adapts to the size of the element you place it in. In `embed` mode
 
 Set a width and a height on the host element, or on a parent that already has a definite height. A height of `100%` does nothing useful until some ancestor has one.
 
-The component fills that box. Give it at least **280px wide and 560px tall** (the recommended size). Below that it still works: it drops secondary parts of the layout (the step subtitle, the progress indicator, the attribution line) once the box is shorter than about 340px, and scrolls inside its own element instead of overflowing your page.
+The component fills that box when it is about as wide as a phone. In a wider box the card is a centered panel of its own width (`theming.container.size`) and a portrait height, so it does not stretch. Give it at least **280px wide and 560px tall** (the recommended size). Below that it still works: it drops secondary parts of the layout (the step subtitle, the progress indicator, the attribution line) once the box is shorter than about 340px, and scrolls inside its own element instead of overflowing your page.
 
 Some boxes are too small to use at all. The decision is made once for the whole flow, before the flow starts, so the person never gets halfway and is then stopped. The component shows one message with the required and the recommended size and emits `become-kyc:error` with `code: 'CONTAINER_TOO_SMALL'`. Below 240 × 240 px that happens before any request is made. If the box is resized below the minimum while the flow runs, the same message replaces the flow, and the flow continues where it was when the box is large enough again.
 

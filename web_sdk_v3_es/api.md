@@ -43,7 +43,7 @@ Configúralos como atributos HTML, o con `setAttribute()` antes o después de a�
 | `access-token` | Sí | | Token de acceso JWT, generado por tu backend. Ver [Generar el access token](integration-guide.md#generar-el-access-token) |
 | `user-id` | En `reverification` | | Identificador de usuario |
 | `customer-id` | | | Identificador de cliente. Si está presente, se envía como `customer_id` con la verificación |
-| `flow` | | `onboarding` | `onboarding`, `reverification` |
+| `flow` | | `onboarding` | `onboarding`, `reverification`, `ocr` |
 | `locale` | | `es` | Locale de los textos. Ver [Textos y locales](customization.md#textos-y-locales) |
 | `country` | | | Código ISO 3166 alpha-2, o una lista separada por comas. Ver [Valores de runtime](#valores-de-runtime) |
 | `state` | | | Código de estado de EE. UU. Solo se usa cuando el país es `US` |
@@ -56,9 +56,10 @@ Configúralos como atributos HTML, o con `setAttribute()` antes o después de a�
 | `webhook-url` | | | Alternativa temporal al webhook configurado en el backend. No recomendado. Ver [Valores de runtime](#valores-de-runtime) |
 | `mode` | | `embed` | `embed`, `overlay`, `fullscreen`. `overlay` y `fullscreen` se pintan en su propia capa en la parte superior de la página, no donde está el tag. Ver [web-sdk.md](web-sdk.md) |
 | `theme-mode` | | `light` | `light`, `dark`, `system`. Un valor inválido usa `light` |
+| `qr` | | | `desktop` o `handoff`. Si se omite, o con cualquier otro valor, la verificación empieza en este dispositivo. `desktop` muestra un código QR en un computador, con un botón para continuar en este dispositivo; un teléfono empieza de inmediato. `handoff` muestra solo el código QR y no empieza la verificación aquí. Preview lo ignora. El código abre esta página alojada con los mismos parámetros, incluido el access token, y sin `qr`. En `embed` y `overlay` la pantalla muestra el mismo control de cierre que el flujo, en `desktop` y en `handoff`. Cerrarla emite `exitedSdk`. `fullscreen` no tiene control de cierre |
 | `loading-text` | | `Cargando...` | Texto bajo el spinner mientras carga la configuración |
 
-**Alias.** Cada atributo también se lee con su nombre camelCase: `contractId`, `accessToken`, `userId`, `customerId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`. Los nombres de atributos HTML no distinguen mayúsculas, así que `themeMode` y `thememode` son el mismo atributo. Cuando el atributo kebab-case está presente, tiene precedencia.
+**Alias.** Cada atributo también se lee con su nombre camelCase: `contractId`, `accessToken`, `userId`, `customerId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`, `qr`. Los nombres de atributos HTML no distinguen mayúsculas, así que `themeMode` y `thememode` son el mismo atributo. Cuando el atributo kebab-case está presente, tiene precedencia.
 
 **Cambiar atributos después del inicio.** `theme-mode` cambia la paleta en el lugar. Cambiar cualquier otro atributo de la tabla reinicia el elemento: se cierra el flujo abierto y la verificación empieza de nuevo desde el primer paso con los nuevos valores. Quitar el elemento de la página y volver a añadirlo también empieza de nuevo.
 
@@ -119,7 +120,7 @@ Renderiza un botón y abre el flujo cuando se hace click. Ejecuta el mismo flujo
 
 ### Atributos
 
-El botón lee los mismos atributos de runtime que `<become-kyc-sdk>` (`contract-id`, `access-token`, `user-id`, `customer-id`, `flow`, `locale`, `country`, `state`, `doc-type`, `national-id-type`, `national-id-type-choices`, `document-number`, `phone-number-enc`, `redirect-url`, `webhook-url`, `theme-mode`), con estas diferencias y añadidos:
+El botón lee los mismos atributos de runtime que `<become-kyc-sdk>` (`contract-id`, `access-token`, `user-id`, `customer-id`, `flow`, `locale`, `country`, `state`, `doc-type`, `national-id-type`, `national-id-type-choices`, `document-number`, `phone-number-enc`, `redirect-url`, `webhook-url`, `theme-mode`, `qr`), con estas diferencias y añadidos:
 
 | Atributo | Default | Descripción |
 |----------|---------|-------------|
@@ -226,6 +227,7 @@ La página alojada lee los mismos valores de runtime como query parameters. Usa 
 | `redirectUrl` | | `redirect-url` |
 | `webhookUrl` | | `webhook-url` |
 | `themeMode` | | `theme-mode` |
+| `qr` | | `qr` |
 | `externaltxid` | | Solo página alojada. ID de transacción externa, para trazabilidad |
 
 `mode` es siempre `fullscreen` en la página alojada. La página no emite eventos del navegador a tu aplicación. El navegador sigue `redirectUrl`, y tu servidor se entera de la finalización por la [notificación por webhook](integration-guide.md#notificacion-por-webhook). Ver [hosted-web.md](hosted-web.md).
@@ -238,8 +240,8 @@ Reglas que aplican a los atributos y a los parámetros de la página alojada.
 
 | Valor | Regla |
 |-------|-------|
-| `flow` | Cualquier valor distinto de `reverification` ejecuta `onboarding` |
-| `user-id` | Opcional en `onboarding`; el backend genera uno cuando falta. Requerido en `reverification`, donde el startup falla sin él. Cuando está presente, el startup lo verifica contra las identidades de tu compañía: onboarding se detiene con `USER_ALREADY_EXISTS` si ya tiene una, y reverificación se detiene con `USER_NOT_FOUND` si no tiene ninguna. Las identidades de otras compañías no cuentan |
+| `flow` | `reverification` y `ocr` se reconocen. Cualquier otro valor ejecuta `onboarding`. `ocr` solo corre si el contrato lo habilita. Si el contrato no lo habilita, el inicio falla y no corre onboarding |
+| `user-id` | Opcional en `onboarding`; el backend genera uno cuando falta. Requerido en `reverification`, donde el inicio falla sin él. Opcional en `ocr`, donde se envía vacío cuando falta. Cuando está presente, el inicio lo verifica contra las identidades de tu compañía: onboarding se detiene con `USER_ALREADY_EXISTS` si ya tiene una, y reverificación se detiene con `USER_NOT_FOUND` si no tiene ninguna. Las identidades de otras compañías no cuentan |
 | `customer-id` | Opcional. Si está presente, `newIdentity` y la reverificación lo envían como `customer_id`. Si se omite, esas peticiones no cambian |
 | `country` | Un código válido omite el paso de país. Varios códigos (`CO,MX`) limitan el paso de país a esos. Los códigos inválidos se descartan con un `become-kyc:warning` |
 | `doc-type` | Un tipo válido omite el paso de tipo de documento. Varios tipos limitan el paso a esos. Los tipos inválidos se descartan con un warning |
@@ -302,7 +304,7 @@ La guía de estas opciones, con ejemplos y el orden de resolución, es [customiz
 | Bordes | `border`, `borderMuted`, `borderFocus`, `borderError` |
 | Sombra | `shadow` |
 
-Todas las claves tienen un default en ambas paletas, y una clave que omites conserva su default. `primaryHover` y `primaryActive` no se derivan de `primary`: cuando cambias `primary`, configúralas también. Los botones de acción secundaria y de texto siguen a tu `primary` y tu `primaryText` hasta que configures sus propias claves, y cada estado sigue al anterior (`secondaryHover` sigue a `secondary`, `secondaryActive` sigue a `secondaryHover`, y lo mismo con los colores de texto). `primaryHoverText` y `primaryActiveText` siguen a `primaryText` de la misma forma. `iconAccent` sigue a `secondaryText` cuando configuras solo esa clave, así las ilustraciones que coloreaste con ella conservan su color. Cómo usa sus colores cada estado del botón lo define su variante, consulta [Botones](customization.md#botones). `textTitle` y `textError` tienen como default el `text` de la paleta, y siguen a tu `text` cuando lo configuras sin ellas. `shadow` tiene como default `#000000`, que mantiene las sombras negras estándar. Cualquier otro color las tiñe.
+Todas las claves tienen un default en ambas paletas, y una clave que omites conserva su default. Una clave que no aparece aquí se ignora. `primaryHover` y `primaryActive` no se derivan de `primary`: cuando cambias `primary`, configúralas también. Los botones de acción secundaria y de texto siguen a tu `primary` y tu `primaryText` hasta que configures sus propias claves, y cada estado sigue al anterior (`secondaryHover` sigue a `secondary`, `secondaryActive` sigue a `secondaryHover`, y lo mismo con los colores de texto). `primaryHoverText` y `primaryActiveText` siguen a `primaryText` de la misma forma. `iconAccent` sigue a `secondaryText` cuando configuras solo esa clave, así las ilustraciones que coloreaste con ella conservan su color. Cómo usa sus colores cada estado del botón lo define su variante, consulta [Botones](customization.md#botones). `textTitle` tiene como default el `text` de la paleta y sigue a tu `text` cuando lo configuras sin ella. `textError` tiene como default el `textMuted` de la paleta y sigue a tu `textMuted` de la misma forma. `shadow` tiene como default `#000000`, que mantiene las sombras negras estándar. Cualquier otro color las tiñe.
 
 **Paints.** `paints.light.primary` y `paints.dark.primary` reemplazan el relleno plano de `primary` por un degradado en los botones rellenos y en las partes completadas del stepper. El texto, los bordes y el anillo de foco siguen usando `primary`.
 
@@ -329,7 +331,7 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 | `input.size` | `sm`, `md`, `lg` | `md` |
 | `stepper.show` | `boolean` | `true` |
 | `stepper.size` | `sm`, `md`, `lg` | `md` |
-| `stepper.variant` | `default`, `progress`, `dots` | `default` |
+| `stepper.variant` | `default`, `progress`, `dots`, `numbered` | `default` |
 | `stepper.position` | `bottom`, `top` | `bottom` |
 | `closeButton.variant` | `close`, `back` | `close` |
 | `errorBox.variant` | `default`, `alert`, `danger` | `default` |
@@ -350,7 +352,7 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 
 ### `texts`
 
-Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Los namespaces son `intro`, `atdp`, `contactValidation`, `documentType`, `countrySelection`, `capture`, `liveness`, `result`, `errors`, `confirmation`, `common` y `faceliveness`. Edítalos en el Dashboard; un valor de `setConfig()` reemplaza un string. Ver [Textos y locales](customization.md#textos-y-locales).
+Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Los namespaces son `intro`, `atdp`, `contactValidation`, `documentType`, `countrySelection`, `capture`, `liveness`, `result`, `errors`, `confirmation`, `common` y `faceliveness`. Edítalos en el Dashboard; un valor de `setConfig()` reemplaza un string. El namespace `qr` (`desktopTitle`, `desktopBody`, `handoffTitle`, `handoffBody`, `continueHere`, `codeLabel`) se reemplaza con `setConfig()`. Ver [Textos y locales](customization.md#textos-y-locales).
 
 ### `ui`
 
@@ -363,6 +365,7 @@ Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Lo
 | `hideCaptureIntro` | `boolean`. Omite la pantalla de preparación del documento y abre la cámara directamente | `false` |
 | `hideLivenessIntro` | `boolean`. Omite la pantalla de preparación de la selfie e inicia la selfie directamente | `false` |
 | `showStatusIcons` | `boolean`. Muestra los íconos de Completado y Error | `false` |
+| `showGuides` | `boolean`. Muestra las pantallas de guía con audio. `false` oculta solo esas pantallas | `true` |
 | `lists.variant` | `default`, `ordered`, `unordered`. Cómo se muestran los consejos del documento y la selfie | `default` |
 | `atdpVariant` | `inline`, `modal`. Cómo se muestran los términos de tratamiento de datos. Ver [Términos de tratamiento de datos](customization.md#términos-de-tratamiento-de-datos) | `inline` |
 | `presentation.contentAlignment` | `left`, `center`, `justify` | `center` |
@@ -387,7 +390,9 @@ Se despachan en el elemento. Burbujean hasta `document`.
 | `become-kyc:error` | `{ code, message?, status?, retryable?, data?, flow? }` |
 | `become-kyc:warning` | `{ warnings: string[] }` |
 
-Acciones de `become-kyc:event`: `stepLifecycleEvent`, `documentCaptured`, `livenessResult`, `stepChange`, `result`, `atdpDeclined`, `exitedSdk`, `userFinished`.
+Acciones de `become-kyc:event`: `stepLifecycleEvent`, `documentCaptured`, `livenessResult`, `stepChange`, `result`, `ocr`, `atdpDeclined`, `exitedSdk`, `userFinished`.
+
+`ocr` se emite una vez, después de que la API de verificación acepta la petición OCR (HTTP 200). El payload es `{ flow: 'ocr', contractId, userId, document, images }`. `images` es `{ frontImage, backImage, faceImage }`: JPEG en base64 sin prefijo `data:`, o `null`. En `<become-button>` el evento es `become:ocr`. `userFinished` posterior no repite el documento ni las imágenes. Un estado distinto de 200, o un fallo de red, no emite `ocr`.
 
 ### `<become-button>`
 
@@ -407,7 +412,7 @@ Se despachan en el botón.
 Los scripts no son paquetes npm y no incluyen declaraciones de tipos. Estas declaraciones describen las formas públicas, para proyectos que quieran tiparlas.
 
 ```typescript
-type Flow = 'onboarding' | 'reverification';
+type Flow = 'onboarding' | 'reverification' | 'ocr';
 
 /** Los pasos que puede contener un flujo. Un contrato puede añadir pasos con otros ids. */
 type ResolvedStepId =

@@ -13,7 +13,7 @@ A summary of every event next to the attributes and methods is in the [API refer
 | Product | Listen here | Events |
 |---------|-------------|--------|
 | `<become-kyc-sdk>` | The custom element, or `document` on the same page | `become-kyc:ready`, `become-kyc:event`, `become-kyc:error`, `become-kyc:warning` |
-| `<become-button>` | The button element | `become:ready`, `become:result`, `become:userFinishedSdk`, `become:exitedSdk`, `become:errorSdk`, `become:stepLifecycleEvent`, `become:documentCaptured`, `become:livenessResult` |
+| `<become-button>` | The button element | `become:ready`, `become:result`, `become:ocr`, `become:userFinishedSdk`, `become:exitedSdk`, `become:errorSdk`, `become:stepLifecycleEvent`, `become:documentCaptured`, `become:livenessResult` |
 
 ```javascript
 const sdk = document.querySelector('become-kyc-sdk');
@@ -47,7 +47,7 @@ Emitted after the SDK has resolved configuration and mounted.
 {
   version: string;
   contractId: string;
-  flow: 'onboarding' | 'reverification';
+  flow: 'onboarding' | 'reverification' | 'ocr';
 }
 ```
 
@@ -66,9 +66,10 @@ Emitted for business logic events. The `action` field identifies the event type.
 | `livenessResult` | One liveness validation attempt finished |
 | `stepChange` | Current step changed |
 | `result` | The API accepted the verification submission |
+| `ocr` | The verification API accepted the OCR request (HTTP 200) |
 | `atdpDeclined` | User declined data treatment terms |
 | `exitedSdk` | SDK exited/closed |
-| `userFinished` | The person closed the result screen, after `result` or after a final error |
+| `userFinished` | The person closed the result screen, after `result` or `ocr`, or after a final error |
 
 #### `stepLifecycleEvent` Payload
 
@@ -171,7 +172,7 @@ When your contract requires the person to acknowledge the terms (the checkbox on
 
 #### `exitedSdk` Payload
 
-Emitted when the person closes the flow (the close control in `overlay` mode) and after `atdpDeclined`. `data` is the backend response when the person closes after a successful result, and `null` otherwise.
+Emitted when the person closes the flow (the close control in `overlay` mode), closes the QR screen, and after `atdpDeclined`. `data` is the backend response when the person closes after a successful result, and `null` otherwise.
 
 ```typescript
 {
@@ -182,18 +183,67 @@ Emitted when the person closes the flow (the close control in `overlay` mode) an
 }
 ```
 
+#### `ocr` Payload
+
+Emitted once, after the verification API accepts the OCR request (HTTP 200). It is not emitted after recognition alone, and it is not emitted when the API returns any other status or the request fails. `document` omits fields the recognizer did not return. `mrz` and `barcode` are omitted when that source was not read. `fullName` is `firstName` and `lastName` joined with a space, and it is not part of the request sent to the API. Dates are `YYYY-MM-DD` only when the day, month, and year were all read from the document. `mrz.verified` is the MRZ check-digit result, not an identity verification. Images are base64 JPEG strings without a `data:` prefix, or `null`.
+
+```typescript
+{
+  action: 'ocr';
+  payload: {
+    flow: 'ocr';
+    contractId: string;
+    userId: string;
+    document: {
+      documentNumber?: string;
+      firstName?: string;
+      lastName?: string;
+      fullName?: string;
+      personalIdNumber?: string;
+      placeOfBirth?: string;
+      issuingAuthority?: string;
+      dateOfBirth?: string;
+      dateOfIssue?: string;
+      dateOfExpiry?: string;
+      country?: string;
+      countryCode?: string;
+      sex?: string;
+      address?: string;
+      maritalStatus?: string;
+      nationality?: string;
+      documentType?: string;
+      mrz?: Record<string, string | boolean>;
+      barcode?: {
+        barcodeType?: string;
+        parsed?: boolean;
+        uncertain?: boolean;
+        stringData?: string;
+        fields?: Record<string, string>;
+      };
+    };
+    images: {
+      frontImage: string | null;
+      backImage: string | null;
+      faceImage: string | null;
+    };
+  };
+}
+```
+
+`faceImage` is the portrait printed on the document.
+
 #### `userFinished` Payload
 
-Emitted when the person closes the result screen, after `result`, or closes the final error screen, after `become-kyc:error` with `RESULT_FAILED`. When your contract closes the result screen automatically, it is emitted without a click. If `redirect-url` is set, the browser opens it right after this event. `userFinished` alone does not mean success: check whether `result` came before it.
+Emitted when the person closes the result screen, after `result` or `ocr`, or closes the final error screen, after `become-kyc:error` with `RESULT_FAILED`. When your contract closes the result screen automatically, it is emitted without a click. If `redirect-url` is set, the browser opens it right after this event. `userFinished` alone does not mean success: check whether `result` or `ocr` came before it. After OCR, `data` is `null`. The document and images stay on the earlier `ocr` event.
 
 ```typescript
 {
   action: 'userFinished';
   payload: {
-    flow: 'onboarding' | 'reverification';
+    flow: 'onboarding' | 'reverification' | 'ocr';
     userId?: string;
     contractId: string;
-    data: unknown; // Response to the verification submission, when there was one
+    data: unknown; // Verification response, or null after OCR and after a final error
   };
 }
 ```
@@ -220,6 +270,7 @@ Emitted for fatal or blocking errors. Dispatched as a separate `CustomEvent` (no
 - `CONFIG_FETCH_FAILED` — Startup failed. This includes a private-config HTTP failure and a rejected startup check (missing `contractId`, missing or malformed `accessToken`, or missing `userId` for reverification). `message` is the diagnostic (`HTTP 401`, `Missing contractId`, `Missing accessToken`, `Invalid or malformed accessToken`, `Request timeout`, and so on). `status` is the HTTP status when the failure was an HTTP response. `retryable` is true for timeouts, network failures, HTTP 429, and HTTP 5xx.
 - `USER_ALREADY_EXISTS` — Onboarding with a `userId` your company already has an active identity for. The flow does not start. `retryable` is false.
 - `USER_NOT_FOUND` — Reverification with a `userId` your company has no active identity for. The flow does not start. `retryable` is false.
+- `KYC_BLOCKED` — Onboarding on a contract that checks whether the user may start, and the check refused this `userId` for now (for example, after too many failed attempts). The flow does not start. The person sees why and, when the restriction has an end, from when they can try again. `retryable` is false. On those contracts `userId` is required, and the company is read from your access token; without either, startup fails with `CONFIG_FETCH_FAILED`. If the check cannot be completed (the service is unreachable, rejects the token, or answers unexpectedly), startup also fails with `CONFIG_FETCH_FAILED` and the flow never starts without a decision. A rejected token (`status` 401 or 403) is not retried: issue a new token.
 - `PUBLIC_CONFIG_FETCH_FAILED` — Public config fetch failed
 - `FRAME_UNAVAILABLE` — The verification frame did not start within 15 seconds, usually because your page's `Content-Security-Policy` does not allow `https://websdk.svi.becomedigital.net` in `frame-src`, or the network blocked it. `retryable` is true. See [Troubleshooting](troubleshooting.md#common-issues).
 - `CONTAINER_TOO_SMALL` — The element is smaller than the flow can be shown in. The event also carries `size`, `minimum` and `recommended`, each `{ width, height }` in pixels. It is emitted once each time the element becomes too small, and the flow resumes by itself when it is large enough. See [Layout](web-sdk.md#layout).
@@ -250,6 +301,7 @@ These events are emitted by the `<become-button>` element itself. They have diff
 |-------|------|
 | `become:ready` | SDK mounted successfully |
 | `become:result` | The API accepted the verification submission |
+| `become:ocr` | The verification API accepted the OCR request (HTTP 200). Same payload as `ocr` on `<become-kyc-sdk>` |
 | `become:userFinishedSdk` | The person closed the result screen, after success or a final error |
 | `become:exitedSdk` | User closed the SDK |
 | `become:errorSdk` | Fatal or token errors |
@@ -265,7 +317,7 @@ The `become-kyc:ready` payload of `<become-kyc-sdk>`. It is emitted each time th
 {
   version: string;
   contractId: string;
-  flow: 'onboarding' | 'reverification';
+  flow: 'onboarding' | 'reverification' | 'ocr';
 }
 ```
 
@@ -284,11 +336,11 @@ The `result` payload of `<become-kyc-sdk>`. `data` is the response to the verifi
 
 ### `become:userFinishedSdk` Payload
 
-`data` is the response from `become:result`, or `null` when there was none, for example after a final error.
+`data` is the response from `become:result`, or `null` when there was none. After OCR it is `null` even when `become:ocr` already delivered the document.
 
 ```typescript
 {
-  flow: 'onboarding' | 'reverification';
+  flow: 'onboarding' | 'reverification' | 'ocr';
   data: unknown;
 }
 ```

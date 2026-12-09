@@ -130,7 +130,7 @@ Qué significa esto para tu integración:
 - Un token que pasa el startup puede ser rechazado al final. En ese caso `<become-kyc-sdk>` emite `become-kyc:error` con `code: 401`, y la persona ve el mensaje de autorización en la pantalla de resultado.
 - Genera el token poco antes de que la persona empiece, para que no expire mientras completa el flujo.
 - El token llega al navegador: es un atributo del elemento o un parámetro del enlace. Tus credenciales asignadas no deben llegar. Mantén la solicitud de token en tu backend.
-- Envía los enlaces de verificación solo a la persona que se verifica. El enlace lleva el token.
+- Envía los enlaces de verificación solo a la persona que se verifica. El enlace lleva el token. Un código QR muestra ese mismo enlace.
 - Las solicitudes propias del SDK también llevan el token. Si la API rechaza la solicitud de configuración en el startup, el startup falla con `CONFIG_FETCH_FAILED` y `status` 401 o 403. Ver [Troubleshooting](troubleshooting.md#fallas-de-startup).
 
 ---

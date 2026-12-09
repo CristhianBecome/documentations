@@ -52,7 +52,7 @@ sdk.setConfig({
 | `components` | Presentación de controles | `button.size`, `input.labelStyle` (`outside`, `static-top`, `floating`), `input.size`, `stepper.variant`, `stepper.position`, `closeButton.variant`, `errorBox.variant` |
 | `branding` | Logo y assets de branding | `logo.url`, `logo.position`, `logo.size`, `logo.opacity`, `logo.scale`, `logo.shadow`, `logo.radius` |
 | `texts` | Strings de texto internacionalizados | Organizados por locale y namespace. Ver [Textos y locales](#textos-y-locales) |
-| `ui` | Toggles de presentación y confirmación | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `atdpVariant`, `presentation`, `lists` |
+| `ui` | Toggles de presentación y confirmación | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `showGuides`, `atdpVariant`, `presentation`, `lists` |
 
 ## Theme mode
 
@@ -83,7 +83,7 @@ Cada paleta (`theming.colors.light`, `theming.colors.dark`) acepta las claves li
 
 Cuando cambias `primary`, configura también `primaryHover`, `primaryActive` y `primaryText`, o los colores de hover, presionado y etiqueta conservan los defaults del SDK. Los botones de acción secundaria y de texto siguen a `primary` hasta que les des sus propios colores (consulta [Botones](#botones)).
 
-**Color del texto de error**: los mensajes de error usan `theming.colors.light.textError` y `theming.colors.dark.textError`. Si no los defines, los mensajes de error usan el color `text` de la paleta.
+**Color del texto de error**: los mensajes de error usan `theming.colors.light.textError` y `theming.colors.dark.textError`. Si no los defines, los mensajes de error usan el color `textMuted` de la paleta, así se leen como la descripción de la pantalla. La caja `alert` conserva ese color sobre la superficie hundida con una barra `danger`; la caja `danger` se rellena con `danger` y escribe `dangerText`.
 
 **Colores del texto**: tres claves dan color al texto. `text` es el cuerpo, `textTitle` los títulos de los pasos y diálogos, y `textMuted` las descripciones, subtítulos y consejos. Si no defines `textTitle`, los títulos usan `text`.
 
@@ -158,11 +158,11 @@ Configura `primaryText` con un color que se lea en ambos extremos. Los campos es
 
 ## Stepper y control de cierre
 
-- `components.stepper.variant`: `default` (numerado), `progress` (barra con etiqueta) o `dots` (un punto por paso, el actual alargado).
-- `components.stepper.position`: `bottom` deja el indicador en el pie. `top` lo lleva a la parte superior de la tarjeta. Un stepper `dots` o `progress` se ubica en la barra superior, en el espacio que dejan libre el logo y el control de cierre. Los puntos se mantienen en esa línea y se reducen un poco en tarjetas angostas. Una barra `progress` pasa a una fila propia debajo cuando la tarjeta es demasiado angosta para mostrarla con su etiqueta. Un stepper numerado arriba siempre ocupa su propia fila y se dibuja un tamaño más pequeño que `stepper.size`, para no competir con el título del paso.
+- `components.stepper.variant`: `default` (un segmento por paso; el actual con el color pleno y los completados más claros), `progress` (barra con etiqueta), `dots` (un punto por paso, el actual alargado) o `numbered` (un círculo numerado por paso, unidos por líneas; en una tarjeta angosta muestra los pasos alrededor del actual).
+- `components.stepper.position`: `bottom` deja el indicador en el pie. `top` lo lleva a la parte superior de la tarjeta. Un stepper `dots` o `progress` se ubica en la barra superior, en el espacio que dejan libre el logo y el control de cierre. Los puntos se mantienen en esa línea y se reducen un poco en tarjetas angostas. Una barra `progress` pasa a una fila propia debajo cuando la tarjeta es demasiado angosta para mostrarla con su etiqueta. Un stepper `default` o `numbered` arriba siempre ocupa su propia fila. Ahí los círculos numerados se dibujan un tamaño más pequeño que `stepper.size`, para no competir con el título del paso.
 - `components.closeButton.variant`: `close` muestra una X. `back` muestra una flecha de retroceso al inicio de la barra superior. Sale del flujo igual que la X, incluido el diálogo de confirmación cuando `ui.confirmations.close` está activo, y se anuncia como "Cerrar". Con un logo arriba a la izquierda, la flecha va primero y el logo la sigue.
 
-El control de cierre aparece solo en modo `overlay`, y no en la pantalla de éxito del paso de resultado: una vez enviada la verificación, el botón de finalizar es la única salida, así tu página siempre recibe `userFinished`. Sigue disponible mientras se envía y cuando el envío falla. Los defaults conservan el aspecto actual: stepper numerado en el pie y una X.
+El control de cierre aparece solo en modo `overlay`, y no en la pantalla de éxito del paso de resultado: una vez enviada la verificación, el botón de finalizar es la única salida, así tu página siempre recibe `userFinished`. Sigue disponible mientras se envía y cuando el envío falla. Los defaults conservan el aspecto actual: stepper segmentado en el pie y una X.
 
 ## Apariencia
 
@@ -242,11 +242,29 @@ La esquina del logo es `branding.logo.radius` (de fábrica `lg`, 16px) y su elev
 
 ## Ancho de tarjeta y densidad
 
-`theming.container.size` limita qué tan ancho crece la tarjeta (`adaptive`, `sm`, `md`, o `lg`). No establece el height. `theming.density` cambia el espaciado (`compact`, `comfortable`, o `spacious`). Cómo la tarjeta llena tu página se describe en [Layout](web-sdk.md#layout).
+`theming.container.size` limita qué tan ancho crece la tarjeta (`adaptive`, `sm`, `md`, o `lg`). `adaptive` llena un contenedor del ancho de un teléfono y es un panel de 28rem en uno más ancho. Cuando el contenedor es más ancho que la tarjeta, el alto de la tarjeta sigue su ancho en lugar de llenar el contenedor. `theming.density` cambia el espaciado (`compact`, `comfortable`, o `spacious`). Cómo la tarjeta llena tu página se describe en [Layout](web-sdk.md#layout).
+
+## Guías con audio
+
+`ui.showGuides` (por defecto `true`) muestra las pantallas de instrucciones narradas en la captura del documento y en la prueba de vida, y el control que las abre. `false` las deja fuera. Esos pasos siguen ejecutándose. Si omites la clave, las guías siguen visibles.
+
+```javascript
+sdk.setConfig({
+  ui: { showGuides: false },
+});
+```
+
+## Tipografía
+
+`theming.typography.fontFamily` y `theming.typography.fontSizeBase` funcionan como antes. `theming.typography.scale` es `sm`, `md`, `lg` o `xl`. `md` (el valor por defecto) conserva el tamaño actual. La escala multiplica el tamaño base del texto que lo hereda.
+
+Los títulos usan `theming.colors.light.textTitle` y `theming.colors.dark.textTitle`. Tienen como default el `text` de la paleta, y siguen a tu `text` cuando lo configuras sin ellas. Los subtítulos siguen en `textMuted`. Advertencia, peligro, éxito y `textError` siguen separados.
 
 ## Íconos de estado
 
 `ui.showStatusIcons` (por defecto `false`) muestra un ícono de Completado en la pantalla final de éxito y un ícono de Error en las pantallas de error. Los indicadores de carga se muestran siempre. Si omites la clave, los íconos quedan ocultos.
+
+Con la clave activa, todas las pantallas de estado (carga, error, éxito) muestran su ícono en el mismo círculo, con el mismo tamaño y en el mismo lugar, así que el título y los botones no se mueven entre estados. Con la clave inactiva, ninguna lo tiene: el título abre la pantalla y una pantalla de carga muestra un pequeño indicador antes de su título. Las pantallas de bienvenida y de selección nunca lo muestran.
 
 ```javascript
 sdk.setConfig({
@@ -257,7 +275,7 @@ sdk.setConfig({
 
 ## Consejos de preparación
 
-`ui.lists.variant` (por defecto `default`) define cómo se muestran los consejos de las pantallas del documento y la selfie. `default` marca cada consejo con un punto, `ordered` los numera y `unordered` muestra una lista con viñetas. Los textos de los consejos no cambian, y las demás listas tampoco.
+`ui.lists.variant` (por defecto `default`) define cómo se muestran los consejos de las pantallas del documento y la selfie. `default` muestra cada consejo como una píldora, `ordered` los numera y `unordered` muestra una lista con viñetas. Los textos de los consejos no cambian, y las demás listas tampoco.
 
 ```javascript
 sdk.setConfig({
@@ -289,7 +307,9 @@ La pantalla de bienvenida anticipa la verificación: una lista numerada de lo qu
 
 | Clave | Qué es |
 |-------|--------|
-| `intro.journey.lead` | Línea sobre la lista |
+| `intro.title` | El título de la pantalla. Por defecto "Verifica tu identidad". `ui.hideIntroHeader` no lo oculta. Configúralo como cadena vacía para usar `intro.header.description` como título |
+| `intro.header.description` | El título del encabezado, que se muestra junto con `intro.journey.lead` como un grupo bajo el título. Por defecto "Antes de comenzar". No se muestra cuando repite `intro.title` |
+| `intro.journey.lead` | El subtítulo del encabezado, bajo su título y sobre la lista |
 | `intro.journey.document.title`, `.description` | Se muestra cuando el flujo incluye los pasos del documento |
 | `intro.journey.selfie.title`, `.description` | Se muestra cuando el flujo incluye la selfie |
 | `intro.journey.confirmation.title`, `.description` | La revisión final |
@@ -358,3 +378,24 @@ Después de cada foto, la persona la revisa contra una lista corta de requisitos
 Los requisitos son etiquetas con una línea más corta debajo de cada una. Cuando falta espacio, solo se muestran las etiquetas.
 
 El encabezado de cada lista también la nombra para los lectores de pantalla, así que una lista no tiene una etiqueta accesible aparte.
+
+### Pantallas de espera, error y resultado
+
+Las pantallas de espera muestran una tarjeta de consejos bajo su título; las de error y resultado muestran qué hacer después. Cada tarjeta es una lista de textos: un `title` e `items` con clave, cada uno con su `title` y, donde se indica, una `description`. Un encabezado, una etiqueta o una línea vacíos no se muestran, y una tarjeta sin etiquetas no se muestra.
+
+| Clave | Qué es |
+|-------|--------|
+| `capture.waitTips.items.document`, `.lighting` (`.title`) | Consejos mientras se prepara la cámara para el documento |
+| `capture.loadingDescription` | Línea bajo el título de esa pantalla |
+| `capture.analyzingDescription` | Línea bajo el título mientras se revisa la foto del documento |
+| `liveness.waitTips.items.face`, `.lighting` (`.title`) | Consejos mientras se prepara la selfie. El título y la línea bajo él son `liveness.processing.title` y `.subtitle` |
+| `result.waitTips.items.window`, `.connection` (`.title`) | Consejos mientras se envía la verificación |
+| `result.next.items.review`, `.notify` (`.title`, `.description`) | Pasos numerados en la pantalla de éxito, bajo "qué sigue". No se muestran en los flujos de lectura de documento (OCR) |
+| `result.retryTips.items.lighting`, `.frame`, `.connection` (`.title`) | Consejos en la pantalla de error, antes de reintentar |
+| `errors.title` | Encabezado de una pantalla de error que no tiene uno propio |
+| `errors.cameraDeniedTitle` | Encabezado de las pantallas que necesitan el permiso de la cámara |
+| `errors.cameraHelp.items.settings`, `.allow` (`.title`, `.description`) | Pasos numerados para permitir la cámara en esas pantallas |
+| `capture.viewGuide` | Botón que vuelve a la guía del documento en la pantalla de cámara interrumpida, cuando las guías de audio están activas |
+| `documentType.passportSublabel`, `documentType.drivingLicenseSublabel` | Línea bajo las opciones de pasaporte y licencia de conducir. `documentType.nationalIdSublabel` es la de la identificación nacional |
+
+El `title` de cada tarjeta es el encabezado pequeño dentro de ella (`capture.waitTips.title`, `result.next.title`, `errors.cameraHelp.title`, etc.).

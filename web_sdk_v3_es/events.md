@@ -13,7 +13,7 @@ Un resumen de cada evento junto a los atributos y métodos está en la [referenc
 | Producto | Escuchar aquí | Eventos |
 |----------|---------------|---------|
 | `<become-kyc-sdk>` | El custom element, o `document` en la misma página | `become-kyc:ready`, `become-kyc:event`, `become-kyc:error`, `become-kyc:warning` |
-| `<become-button>` | El elemento botón | `become:ready`, `become:result`, `become:userFinishedSdk`, `become:exitedSdk`, `become:errorSdk`, `become:stepLifecycleEvent`, `become:documentCaptured`, `become:livenessResult` |
+| `<become-button>` | El elemento botón | `become:ready`, `become:result`, `become:ocr`, `become:userFinishedSdk`, `become:exitedSdk`, `become:errorSdk`, `become:stepLifecycleEvent`, `become:documentCaptured`, `become:livenessResult` |
 
 ```javascript
 const sdk = document.querySelector('become-kyc-sdk');
@@ -46,7 +46,7 @@ Emitido después de que el SDK ha resuelto configuración y montado.
 {
   version: string;
   contractId: string;
-  flow: 'onboarding' | 'reverification';
+  flow: 'onboarding' | 'reverification' | 'ocr';
 }
 ```
 
@@ -65,6 +65,7 @@ Emitido para eventos de lógica de negocio. El campo `action` identifica el tipo
 | `livenessResult` | Terminó un intento de validación de liveness |
 | `stepChange` | Paso actual cambió |
 | `result` | La API aceptó el envío de la verificación |
+| `ocr` | La API de verificación aceptó la petición OCR (HTTP 200) |
 | `atdpDeclined` | Usuario declinó términos de tratamiento de datos |
 | `exitedSdk` | SDK salió/cerró |
 | `userFinished` | La persona cerró la pantalla de resultado, tras `result` o tras un error final |
@@ -153,6 +154,53 @@ Se emite cuando la API acepta el envío de la verificación. `data` es la respue
 }
 ```
 
+#### Payload de `ocr`
+
+Se emite una vez, después de que la API de verificación acepta la petición OCR (HTTP 200). No se emite con el reconocimiento solo, ni cuando la API responde otro estado o la petición falla. `document` omite los campos que el reconocedor no devolvió. `mrz` y `barcode` se omiten cuando esa fuente no se leyó. `fullName` une `firstName` y `lastName` con un espacio y no forma parte de la petición enviada a la API. Las fechas son `YYYY-MM-DD` solo cuando el día, el mes y el año se leyeron del documento. `mrz.verified` es el resultado de los dígitos de control del MRZ, no una verificación de identidad. Las imágenes son JPEG en base64 sin prefijo `data:`, o `null`. `faceImage` es el retrato impreso en el documento.
+
+```typescript
+{
+  action: 'ocr';
+  payload: {
+    flow: 'ocr';
+    contractId: string;
+    userId: string;
+    document: {
+      documentNumber?: string;
+      firstName?: string;
+      lastName?: string;
+      fullName?: string;
+      personalIdNumber?: string;
+      placeOfBirth?: string;
+      issuingAuthority?: string;
+      dateOfBirth?: string;
+      dateOfIssue?: string;
+      dateOfExpiry?: string;
+      country?: string;
+      countryCode?: string;
+      sex?: string;
+      address?: string;
+      maritalStatus?: string;
+      nationality?: string;
+      documentType?: string;
+      mrz?: Record<string, string | boolean>;
+      barcode?: {
+        barcodeType?: string;
+        parsed?: boolean;
+        uncertain?: boolean;
+        stringData?: string;
+        fields?: Record<string, string>;
+      };
+    };
+    images: {
+      frontImage: string | null;
+      backImage: string | null;
+      faceImage: string | null;
+    };
+  };
+}
+```
+
 #### Payload de `atdpDeclined`
 
 Cuando tu contrato exige que la persona confirme los términos (la casilla de ese paso), el paso no tiene botón de declinar y este evento no se emite.
@@ -170,7 +218,7 @@ Cuando tu contrato exige que la persona confirme los términos (la casilla de es
 
 #### Payload de `exitedSdk`
 
-Se emite cuando la persona cierra el flujo (el control de cierre en modo `overlay`) y tras `atdpDeclined`. `data` es la respuesta del backend cuando la persona cierra tras un resultado exitoso, y `null` en otro caso.
+Se emite cuando la persona cierra el flujo (el control de cierre en modo `overlay`), cierra la pantalla del código QR, y tras `atdpDeclined`. `data` es la respuesta del backend cuando la persona cierra tras un resultado exitoso, y `null` en otro caso.
 
 ```typescript
 {
@@ -183,16 +231,16 @@ Se emite cuando la persona cierra el flujo (el control de cierre en modo `overla
 
 #### Payload de `userFinished`
 
-Se emite cuando la persona cierra la pantalla de resultado, tras `result`, o cierra la pantalla de error final, tras `become-kyc:error` con `RESULT_FAILED`. Cuando tu contrato cierra la pantalla de resultado automáticamente, se emite sin click. Si `redirect-url` está configurado, el navegador lo abre justo después de este evento. `userFinished` por sí solo no significa éxito: comprueba si `result` llegó antes.
+Se emite cuando la persona cierra la pantalla de resultado, tras `result` u `ocr`, o cierra la pantalla de error final, tras `become-kyc:error` con `RESULT_FAILED`. Cuando tu contrato cierra la pantalla de resultado automáticamente, se emite sin click. Si `redirect-url` está configurado, el navegador lo abre justo después de este evento. `userFinished` por sí solo no significa éxito: comprueba si `result` u `ocr` llegó antes. Tras OCR, `data` es `null`. El documento y las imágenes quedan en el evento `ocr` anterior.
 
 ```typescript
 {
   action: 'userFinished';
   payload: {
-    flow: 'onboarding' | 'reverification';
+    flow: 'onboarding' | 'reverification' | 'ocr';
     userId?: string;
     contractId: string;
-    data: unknown; // Respuesta al envío de la verificación, cuando la hubo
+    data: unknown; // Respuesta de la verificación, o null tras OCR y tras un error final
   };
 }
 ```
@@ -221,6 +269,7 @@ Emitido para errores fatales o de bloqueo. Despachado como `CustomEvent` separad
 - `CONFIG_FETCH_FAILED` — Startup falló. Incluye falla HTTP de private-config y startup check rechazado (falta `contractId`, falta o malformado `accessToken`, o falta `userId` para reverificación). `message` es el diagnóstico (`HTTP 401`, `Missing contractId`, `Missing accessToken`, `Invalid or malformed accessToken`, `Request timeout`, etc). `status` es el status HTTP cuando la falla fue respuesta HTTP. `retryable` es true para timeouts, fallas de red, HTTP 429, y HTTP 5xx.
 - `USER_ALREADY_EXISTS` — Onboarding con un `userId` que tu compañía ya tiene como identidad activa. El flujo no inicia. `retryable` es false.
 - `USER_NOT_FOUND` — Reverificación con un `userId` que tu compañía no tiene como identidad activa. El flujo no inicia. `retryable` es false.
+- `KYC_BLOCKED` — Onboarding en un contrato que comprueba si el usuario puede iniciar, y la comprobación rechazó este `userId` por ahora (por ejemplo, tras demasiados intentos fallidos). El flujo no inicia. La persona ve el motivo y, cuando la restricción tiene fin, desde cuándo puede volver a intentarlo. `retryable` es false. En esos contratos `userId` es obligatorio, y la compañía se lee de tu token de acceso; sin alguno de los dos, el inicio falla con `CONFIG_FETCH_FAILED`. Si la comprobación no puede completarse (el servicio no responde, rechaza el token o responde algo inesperado), el inicio también falla con `CONFIG_FETCH_FAILED` y el flujo nunca inicia sin una decisión. Un token rechazado (`status` 401 o 403) no se reintenta: emite un token nuevo.
 - `PUBLIC_CONFIG_FETCH_FAILED` — Falló fetch de public config
 - `FRAME_UNAVAILABLE` — El frame de la verificación no arrancó en 15 segundos, normalmente porque el `Content-Security-Policy` de tu página no permite `https://websdk.svi.becomedigital.net` en `frame-src`, o la red lo bloqueó. `retryable` es true. Ver [Troubleshooting](troubleshooting.md#problemas-comunes).
 - `CONTAINER_TOO_SMALL` — El elemento es más pequeño de lo que el flujo necesita para mostrarse. El evento trae también `size`, `minimum` y `recommended`, cada uno `{ width, height }` en píxeles. Se emite una vez cada vez que el elemento se vuelve demasiado pequeño, y el flujo continúa solo cuando es lo bastante grande. Ver [Layout](web-sdk.md#layout).
@@ -251,6 +300,7 @@ Estos eventos los emite el propio elemento `<become-button>`. Tienen diferentes 
 |--------|-------|
 | `become:ready` | SDK montado exitosamente |
 | `become:result` | La API aceptó el envío de la verificación |
+| `become:ocr` | La API de verificación aceptó la petición OCR (HTTP 200). El mismo payload que `ocr` en `<become-kyc-sdk>` |
 | `become:userFinishedSdk` | La persona cerró la pantalla de resultado, tras éxito o un error final |
 | `become:exitedSdk` | Usuario cerró el SDK |
 | `become:errorSdk` | Errores fatales o de token |
@@ -266,7 +316,7 @@ El payload de `become-kyc:ready` de `<become-kyc-sdk>`. Se emite cada vez que el
 {
   version: string;
   contractId: string;
-  flow: 'onboarding' | 'reverification';
+  flow: 'onboarding' | 'reverification' | 'ocr';
 }
 ```
 
@@ -285,11 +335,11 @@ El payload de `result` de `<become-kyc-sdk>`. `data` es la respuesta al envío d
 
 ### Payload de `become:userFinishedSdk`
 
-`data` es la respuesta de `become:result`, o `null` cuando no hubo, por ejemplo tras un error final.
+`data` es la respuesta de `become:result`, o `null` cuando no hubo. Tras OCR es `null` aunque `become:ocr` ya haya entregado el documento.
 
 ```typescript
 {
-  flow: 'onboarding' | 'reverification';
+  flow: 'onboarding' | 'reverification' | 'ocr';
   data: unknown;
 }
 ```

@@ -52,7 +52,7 @@ sdk.setConfig({
 | `components` | Control presentation | `button.size`, `input.labelStyle` (`outside`, `static-top`, `floating`), `input.size`, `stepper.variant`, `stepper.position`, `closeButton.variant`, `errorBox.variant` |
 | `branding` | Logo and branding assets | `logo.url`, `logo.position`, `logo.size`, `logo.opacity`, `logo.scale`, `logo.shadow`, `logo.radius` |
 | `texts` | Internationalized text strings | Organized by locale and namespace. See [Texts and locales](#texts-and-locales) |
-| `ui` | Presentation and confirmation toggles | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `atdpVariant`, `presentation`, `lists` |
+| `ui` | Presentation and confirmation toggles | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `showGuides`, `atdpVariant`, `presentation`, `lists` |
 
 ## Theme mode
 
@@ -83,7 +83,7 @@ Each palette (`theming.colors.light`, `theming.colors.dark`) accepts the keys li
 
 When you change `primary`, also set `primaryHover`, `primaryActive`, and `primaryText`, or the hover, pressed, and label colors keep the SDK defaults. The secondary and text action buttons follow `primary` until you give them their own colors (see [Buttons](#buttons)).
 
-**Error text color**: error messages use `theming.colors.light.textError` and `theming.colors.dark.textError`. When you don't set them, error messages use the palette's `text` color.
+**Error text color**: error messages use `theming.colors.light.textError` and `theming.colors.dark.textError`. When you don't set them, error messages use the palette's `textMuted` color, so they read like the screen's description. The `alert` box keeps this color on the sunken surface with a `danger` bar; the `danger` box fills with `danger` and writes `dangerText`.
 
 **Text colors**: three keys color the copy. `text` is the body, `textTitle` the step and dialog headings, and `textMuted` the descriptions, subtitles and tips. When you don't set `textTitle`, headings use `text`.
 
@@ -158,11 +158,11 @@ Set `primaryText` to a color that reads over both ends. The fields are listed in
 
 ## Stepper and close control
 
-- `components.stepper.variant`: `default` (numbered), `progress` (bar with a label), or `dots` (one dot per step, the current one stretched).
-- `components.stepper.position`: `bottom` keeps the indicator in the footer. `top` moves it to the top of the card. A `dots` or `progress` stepper sits in the top bar, in the space the logo and the close control leave free. Dots stay on that line and get slightly smaller on narrow cards. A `progress` bar moves to a row of its own under them when the card is too narrow to show it with its label. A numbered stepper on top always takes its own row and is drawn one size smaller than `stepper.size`, so it does not compete with the step title.
+- `components.stepper.variant`: `default` (one segment per step; the current one at full color, completed ones lighter), `progress` (bar with a label), `dots` (one dot per step, the current one stretched), or `numbered` (a numbered circle per step, joined by lines; on a narrow card it shows the steps around the current one).
+- `components.stepper.position`: `bottom` keeps the indicator in the footer. `top` moves it to the top of the card. A `dots` or `progress` stepper sits in the top bar, in the space the logo and the close control leave free. Dots stay on that line and get slightly smaller on narrow cards. A `progress` bar moves to a row of its own under them when the card is too narrow to show it with its label. A `default` or `numbered` stepper on top always takes its own row. The numbered circles are drawn one size smaller there than `stepper.size`, so they do not compete with the step title.
 - `components.closeButton.variant`: `close` shows an X. `back` shows a back arrow at the start of the top bar. It leaves the flow exactly like the X, including the confirmation dialog when `ui.confirmations.close` is on, and it is still announced as "Close". With a top-left logo, the arrow comes first and the logo follows it.
 
-The close control appears only in `overlay` mode, and not on the success screen of the result step: once the verification is sent, the finish button is the only way out, so your page always receives `userFinished`. It stays available while sending and when sending fails. The defaults keep the current look: numbered stepper in the footer and an X.
+The close control appears only in `overlay` mode, and not on the success screen of the result step: once the verification is sent, the finish button is the only way out, so your page always receives `userFinished`. It stays available while sending and when sending fails. The defaults keep the current look: segmented stepper in the footer and an X.
 
 ## Appearance
 
@@ -242,11 +242,29 @@ The logo corner is `branding.logo.radius` (shipped `lg`, 16px) and its elevation
 
 ## Card size and density
 
-`theming.container.size` limits how wide the card grows (`adaptive`, `sm`, `md`, or `lg`). It does not set the height. `theming.density` changes the spacing (`compact`, `comfortable`, or `spacious`). How the card fills your page is described in [Layout](web-sdk.md#layout).
+`theming.container.size` limits how wide the card grows (`adaptive`, `sm`, `md`, or `lg`). `adaptive` fills a phone-width container and is a 28rem panel in a wider one. When the container is wider than the card, the card height follows the card width instead of filling the container. `theming.density` changes the spacing (`compact`, `comfortable`, or `spacious`). How the card fills your page is described in [Layout](web-sdk.md#layout).
+
+## Audio guides
+
+`ui.showGuides` (default `true`) shows the narrated instruction screens on document capture and liveness, and the control that opens them. Set it to `false` to leave those screens out. The capture and liveness steps still run. Omitting the key keeps the guides visible.
+
+```javascript
+sdk.setConfig({
+  ui: { showGuides: false },
+});
+```
+
+## Type
+
+`theming.typography.fontFamily` and `theming.typography.fontSizeBase` work as before. `theming.typography.scale` is `sm`, `md`, `lg`, or `xl`. `md` (the default) keeps the current size. The scale multiplies the base size for text that inherits it.
+
+Titles use `theming.colors.light.textTitle` and `theming.colors.dark.textTitle`. They default to the palette's `text`, and follow your `text` when you set it without them. Subtitles keep `textMuted`. Warning, danger, success, and `textError` stay separate.
 
 ## Status icons
 
 `ui.showStatusIcons` (default `false`) shows a Completed icon on the final success screen and an Error icon on error screens. Loading indicators are always shown. If you omit the key, the icons stay hidden.
+
+With the key on, every status screen (loading, error, success) shows its icon in the same circle, at the same size and place, so the title and the buttons do not move between states. With the key off, none of them has that circle: the title opens the screen, and a loading screen shows a small spinner before its title. The welcome and selection screens never show it.
 
 ```javascript
 sdk.setConfig({
@@ -257,7 +275,7 @@ sdk.setConfig({
 
 ## Prepare tips
 
-`ui.lists.variant` (default `default`) sets how the tips on the document and selfie screens are drawn. `default` marks each tip with a dot, `ordered` numbers them, and `unordered` draws a bulleted list. The tip texts stay the same, and other lists are unchanged.
+`ui.lists.variant` (default `default`) sets how the tips on the document and selfie screens are drawn. `default` shows each tip as a pill, `ordered` numbers them, and `unordered` draws a bulleted list. The tip texts stay the same, and other lists are unchanged.
 
 ```javascript
 sdk.setConfig({
@@ -289,7 +307,9 @@ The welcome screen outlines the verification: a numbered list of what the person
 
 | Key | What it is |
 |-----|------------|
-| `intro.journey.lead` | Line above the list |
+| `intro.title` | The screen heading. Defaults to "Verifica tu identidad". `ui.hideIntroHeader` does not hide it. Set it to an empty string to use `intro.header.description` as the heading |
+| `intro.header.description` | The header title, shown with `intro.journey.lead` as one group under the heading. Defaults to "Antes de comenzar". It is not shown when it repeats `intro.title` |
+| `intro.journey.lead` | The header subtitle, under the header title and above the list |
 | `intro.journey.document.title`, `.description` | Shown when the flow includes the document steps |
 | `intro.journey.selfie.title`, `.description` | Shown when the flow includes the selfie |
 | `intro.journey.confirmation.title`, `.description` | The final review |
@@ -358,3 +378,24 @@ After each photo, the person reviews it against a short list of requirements. If
 The requirements are labels with a shorter line under each one. Where space is short, only the labels are shown.
 
 Each list's heading also names the list for screen readers, so a list has no separate accessible label.
+
+### Waiting, error and result screens
+
+Waiting screens show a card of tips under their title; error and result screens show what to do next. Each card is a text list: a `title` and keyed `items`, each with a `title` and, where listed, a `description`. An empty heading, label or line is not shown, and a card with no labels is not shown.
+
+| Key | What it is |
+|-----|------------|
+| `capture.waitTips.items.document`, `.lighting` (`.title`) | Tips while the camera is prepared for the document |
+| `capture.loadingDescription` | Line under the title of that screen |
+| `capture.analyzingDescription` | Line under the title while the document photo is checked |
+| `liveness.waitTips.items.face`, `.lighting` (`.title`) | Tips while the selfie is prepared. The title and the line under it are `liveness.processing.title` and `.subtitle` |
+| `result.waitTips.items.window`, `.connection` (`.title`) | Tips while the verification is sent |
+| `result.next.items.review`, `.notify` (`.title`, `.description`) | Numbered steps on the success screen, under "what happens next". Not shown on document reading (OCR) flows |
+| `result.retryTips.items.lighting`, `.frame`, `.connection` (`.title`) | Advice on the error screen, before trying again |
+| `errors.title` | Heading of an error screen that has no heading of its own |
+| `errors.cameraDeniedTitle` | Heading of the screens that need the camera permission |
+| `errors.cameraHelp.items.settings`, `.allow` (`.title`, `.description`) | Numbered steps to allow the camera on those screens |
+| `capture.viewGuide` | Button back to the document guide on that screen, when audio guides are on |
+| `documentType.passportSublabel`, `documentType.drivingLicenseSublabel` | Line under the passport and driving license options. `documentType.nationalIdSublabel` is the national ID's |
+
+Every `title` of these cards is the small heading inside the card (`capture.waitTips.title`, `result.next.title`, `errors.cameraHelp.title`, and so on).
