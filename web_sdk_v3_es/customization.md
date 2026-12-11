@@ -54,6 +54,16 @@ sdk.setConfig({
 | `texts` | Strings de texto internacionalizados | Organizados por locale y namespace. Ver [Textos y locales](#textos-y-locales) |
 | `ui` | Toggles de presentación y confirmación | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `showGuides`, `atdpVariant`, `presentation`, `lists` |
 
+## Animación de entrada
+`ui.presentation.entrance` define cómo aparecen `<become-kyc-sdk>` y `<become-button>` al abrirse. Se reproduce una vez, cuando la verificación se hace visible, después del indicador de carga; al pasar de un paso a otro se mantiene el fade de los pasos. La página alojada abierta como enlace no tiene animación de entrada, sea cual sea este valor.
+| Clave | Valores | Default |
+|-------|---------|---------|
+| `type` | `scale` (crece desde un tamaño un poco menor, desde el centro), `slide` (se desplaza hasta su lugar), `reveal` (un desplazamiento corto y suave con un leve desenfoque), `none` (aparece sin animación) | `scale` |
+| `direction` | `up`, `down`, `left`, `right`: hacia dónde se desplaza el componente. Lo usan `slide` y `reveal`; `scale` lo ignora | `up` |
+```js
+el.setConfig({ ui: { presentation: { entrance: { type: 'slide', direction: 'up' } } } });
+```
+Cuando la persona pidió al sistema operativo reducir el movimiento, cada tipo se convierte en un fade corto sin desplazamiento. Una entrada distinta en `setConfig()` se reproduce de nuevo, así puedes previsualizarla. Un valor desconocido restablece `ui` a sus defaults, como cualquier otro valor inválido de `ui`.
 ## Theme mode
 
 `theme-mode` (`light`, `dark`, o `system`) selecciona la paleta activa. No es parte de `setConfig()`. Cuando el atributo se omite, o el valor no es uno de esos tres, la paleta activa es `light`. `system` sigue el sistema operativo solo cuando lo configuras. Los overrides de color pertenecen bajo `theming.colors.light` y `theming.colors.dark`. Un `theming.colors.primary` plano no es la forma soportada, y `theming.mode` se ignora.
@@ -242,7 +252,7 @@ La esquina del logo es `branding.logo.radius` (de fábrica `lg`, 16px) y su elev
 
 ## Ancho de tarjeta y densidad
 
-`theming.container.size` limita qué tan ancho crece la tarjeta (`adaptive`, `sm`, `md`, o `lg`). `adaptive` llena un contenedor del ancho de un teléfono y es un panel de 28rem en uno más ancho. Cuando el contenedor es más ancho que la tarjeta, el alto de la tarjeta sigue su ancho en lugar de llenar el contenedor. `theming.density` cambia el espaciado (`compact`, `comfortable`, o `spacious`). Cómo la tarjeta llena tu página se describe en [Layout](web-sdk.md#layout).
+`theming.container.size` limita qué tan ancho crece la tarjeta (`adaptive`, `sm`, `md`, o `lg`). `adaptive` llena un contenedor del ancho de un teléfono y es un panel en uno más ancho, de 28rem que crece hasta 32rem a medida que el contenedor se ensancha. Cuando el contenedor es más ancho que la tarjeta, el alto de la tarjeta sigue su ancho en lugar de llenar el contenedor. `theming.density` cambia el espaciado (`compact`, `comfortable`, o `spacious`). Cómo la tarjeta llena tu página se describe en [Layout](web-sdk.md#layout).
 
 ## Guías con audio
 

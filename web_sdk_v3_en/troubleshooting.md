@@ -66,4 +66,5 @@ The API validates the access token when it receives the verification submission,
 | `setConfig({ theming: { mode: 'dark' } })` does nothing | The palette is selected with the `theme-mode` attribute. See [Theme mode](customization.md#theme-mode) |
 | A country, document type, or state is ignored | The value was invalid and was dropped. `become-kyc:warning` lists it. See [Runtime values](api.md#runtime-values) |
 | Startup fails in `reverification` | `user-id` is required in that flow |
+| Startup fails with `FLOW_UNAVAILABLE` ("this process is not available") | The contract disables a step the flow needs, for example liveness in `reverification`. Contract settings are managed by Become: ask support to enable it for your contract |
 | Child content inside `<become-button>` is not shown | The button renders its own label. Use `button-text`, `hide-icon`, or the `icon` property. See [button.md](button.md#button-label-and-icon) |

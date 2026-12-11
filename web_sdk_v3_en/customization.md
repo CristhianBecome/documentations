@@ -54,6 +54,16 @@ sdk.setConfig({
 | `texts` | Internationalized text strings | Organized by locale and namespace. See [Texts and locales](#texts-and-locales) |
 | `ui` | Presentation and confirmation toggles | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `showGuides`, `atdpVariant`, `presentation`, `lists` |
 
+## Entrance animation
+`ui.presentation.entrance` sets how `<become-kyc-sdk>` and `<become-button>` appear when they open. It plays once, when the verification becomes visible, after the loading indicator; moving between steps keeps the existing step fade. The hosted page opened as a link has no entrance animation, whatever this value is.
+| Key | Values | Default |
+|-----|--------|---------|
+| `type` | `scale` (grows from slightly smaller, from the center), `slide` (travels into place), `reveal` (a short, soft travel with a slight blur), `none` (appears without animation) | `scale` |
+| `direction` | `up`, `down`, `left`, `right`: the way the component travels. Used by `slide` and `reveal`; `scale` ignores it | `up` |
+```js
+el.setConfig({ ui: { presentation: { entrance: { type: 'slide', direction: 'up' } } } });
+```
+When the person has asked the operating system to reduce motion, every type becomes a short fade without movement. A changed entrance in `setConfig()` plays again, so you can preview it. An unknown value resets `ui` to its defaults, like any other invalid `ui` value.
 ## Theme mode
 
 `theme-mode` (`light`, `dark`, or `system`) selects the active palette. It is not part of `setConfig()`. When the attribute is omitted, or the value is not one of those three, the active palette is `light`. `system` follows the operating system only when you set it. Color overrides belong under `theming.colors.light` and `theming.colors.dark`. A flat `theming.colors.primary` is not the supported shape, and `theming.mode` is ignored.
@@ -242,7 +252,7 @@ The logo corner is `branding.logo.radius` (shipped `lg`, 16px) and its elevation
 
 ## Card size and density
 
-`theming.container.size` limits how wide the card grows (`adaptive`, `sm`, `md`, or `lg`). `adaptive` fills a phone-width container and is a 28rem panel in a wider one. When the container is wider than the card, the card height follows the card width instead of filling the container. `theming.density` changes the spacing (`compact`, `comfortable`, or `spacious`). How the card fills your page is described in [Layout](web-sdk.md#layout).
+`theming.container.size` limits how wide the card grows (`adaptive`, `sm`, `md`, or `lg`). `adaptive` fills a phone-width container and is a panel in a wider one, from 28rem growing to 32rem as the container gets wider. When the container is wider than the card, the card height follows the card width instead of filling the container. `theming.density` changes the spacing (`compact`, `comfortable`, or `spacious`). How the card fills your page is described in [Layout](web-sdk.md#layout).
 
 ## Audio guides
 

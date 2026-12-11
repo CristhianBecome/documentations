@@ -372,6 +372,8 @@ Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Lo
 | `presentation.contentVerticalAlignment` | `top`, `center`, `bottom` | `top` |
 | `presentation.ctaAlignment` | `left`, `center`, `right` | `center` |
 | `presentation.ctaLayout` | `responsive`, `stack`, `inline` | `responsive` |
+| `presentation.entrance.type` | `scale`, `slide`, `reveal`, `none` | `scale` |
+| `presentation.entrance.direction` | `up`, `down`, `left`, `right` (para `slide` y `reveal`) | `up` |
 
 ---
 
