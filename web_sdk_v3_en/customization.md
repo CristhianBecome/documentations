@@ -49,10 +49,10 @@ sdk.setConfig({
 | Domain | Description | Key Options |
 |--------|-------------|-------------|
 | `theming` | Colors, fonts, spacing, visual language | `appearance`, `colors.light/dark`, `typography.fontFamily`, `density`, `radius`, `shadows`, `container.size` |
-| `components` | Control presentation | `button.size`, `input.labelStyle` (`outside`, `static-top`, `floating`), `input.size`, `stepper.variant`, `stepper.position`, `closeButton.variant`, `errorBox.variant` |
-| `branding` | Logo and branding assets | `logo.url`, `logo.position`, `logo.size`, `logo.opacity`, `logo.scale`, `logo.shadow`, `logo.radius` |
+| `components` | Control presentation | `button.size`, `input.labelStyle` (`outside`, `static-top`, `floating`), `input.size`, `stepper.variant`, `stepper.position`, `stepper.width`, `stepper.alignment`, `closeButton.variant`, `errorBox.variant` |
+| `branding` | Logo and branding assets | `logo.url`, `logo.position`, `logo.size`, `logo.opacity`, `logo.scale`, `logo.shadow`, `logo.radius`, `illustrations` |
 | `texts` | Internationalized text strings | Organized by locale and namespace. See [Texts and locales](#texts-and-locales) |
-| `ui` | Presentation and confirmation toggles | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `showGuides`, `atdpVariant`, `presentation`, `lists` |
+| `ui` | Presentation and confirmation toggles | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `showGuides`, `showNextSteps`, `showErrorTips`, `atdpVariant`, `presentation`, `lists`, `headerIcon` |
 
 ## Entrance animation
 `ui.presentation.entrance` sets how `<become-kyc-sdk>` and `<become-button>` appear when they open. It plays once, when the verification becomes visible, after the loading indicator; moving between steps keeps the existing step fade. The hosted page opened as a link has no entrance animation, whatever this value is.
@@ -169,7 +169,9 @@ Set `primaryText` to a color that reads over both ends. The fields are listed in
 ## Stepper and close control
 
 - `components.stepper.variant`: `default` (one segment per step; the current one at full color, completed ones lighter), `progress` (bar with a label), `dots` (one dot per step, the current one stretched), or `numbered` (a numbered circle per step, joined by lines; on a narrow card it shows the steps around the current one).
-- `components.stepper.position`: `bottom` keeps the indicator in the footer. `top` moves it to the top of the card. A `dots` or `progress` stepper sits in the top bar, in the space the logo and the close control leave free. Dots stay on that line and get slightly smaller on narrow cards. A `progress` bar moves to a row of its own under them when the card is too narrow to show it with its label. A `default` or `numbered` stepper on top always takes its own row. The numbered circles are drawn one size smaller there than `stepper.size`, so they do not compete with the step title.
+- `components.stepper.position`: `bottom` (default) keeps the indicator in the footer. `top-below` puts it in a row of its own right under the logo and close row, `top-above` in a row of its own over it. `top`, the earlier name of `top-below`, still works. The logo and the close control always share their row, and the stepper never moves with the logo position or the close variant. On top, the numbered circles are drawn one size smaller than `stepper.size`, so they do not compete with the step title.
+- `components.stepper.width`: `compact` (default) keeps each variant at its own width. `full` spans the row: the segments or the progress bar fill it. `numbered` already spans its row.
+- `components.stepper.alignment`: `left`, `center` (default) or `right`, in whichever row the stepper sits. With `full`, it places the dots and the progress label.
 - `components.closeButton.variant`: `close` shows an X. `back` shows a back arrow at the start of the top bar. It leaves the flow exactly like the X, including the confirmation dialog when `ui.confirmations.close` is on, and it is still announced as "Close". With a top-left logo, the arrow comes first and the logo follows it.
 
 The close control appears only in `overlay` mode, and not on the success screen of the result step: once the verification is sent, the finish button is the only way out, so your page always receives `userFinished`. It stays available while sending and when sending fails. The defaults keep the current look: segmented stepper in the footer and an X.
@@ -250,13 +252,57 @@ A transparent `logo.background` does not inset the artwork. A color fills the sl
 
 The logo corner is `branding.logo.radius` (shipped `lg`, 16px) and its elevation is `branding.logo.shadow`: `none` (default), `xs`, `sm`, `md`, or `lg`, the same scale as buttons. Neither follows `radius.card` or `shadows.card`. The logo shadow uses the shadow color too.
 
+## Illustrations
+
+`branding.illustrations` replaces the flow's own graphics with your images, one URL per place:
+
+| Place | Where it shows | When the URL is empty |
+|-------|----------------|-----------------------|
+| `captureIntro` | The illustration on the document preparation screen | The default illustration |
+| `livenessIntro` | The illustration on the selfie preparation screen | The default illustration |
+| `statusSuccess` | The Completed icon on the final success screen, only when `ui.showStatusIcons` is `true` | The default icon |
+| `closeConfirmation` | Above the title of the close confirmation | No image |
+
+```javascript
+sdk.setConfig({
+  branding: {
+    illustrations: {
+      captureIntro: { url: 'https://cdn.example.com/brand/document.svg', position: 'left' },
+      statusSuccess: { url: 'https://cdn.example.com/brand/success.svg' },
+    },
+  },
+});
+```
+
+`captureIntro` and `livenessIntro` also take `position`: `left`, `center` (default), or `right`. It places the illustration, yours or the default one, horizontally in the screen or over the title (`ui.headerIcon.<step>` `default` or `above`). It is independent of `ui.presentation.contentAlignment`: the text keeps its own alignment. With `inline` the illustration sits in the title's line, so it follows the title and `position` has no effect.
+
+Each image is drawn as an image file, so it keeps its own colors: the theme colors do not recolor it. It fits inside the space of the graphic it replaces and keeps its proportions. The Completed image takes the place of the whole default icon, circle included, so use a file that is complete on its own. The images are decorative; the screen text describes the step. If a file cannot be loaded, the place shows what it shows with an empty URL. Host the files wherever you like; any URL the browser can load as an image works. Keep them light: a large file delays the screen it is on.
+
+## Content alignment
+
+`ui.presentation.contentAlignment` (`left`, `center` default, or `justify`) aligns the content of every screen and of the dialogs: titles, descriptions, policy and legal text, the status icon, tip lists, info cards, the photo under review, and the close confirmation.
+
+- `left`: everything starts at the left edge.
+- `center`: text is centered. A list or a card is centered as a block, and its rows stay left-aligned inside it so their bullets and numbers line up. The tip pills are centered as a row.
+- `justify`: running text is justified, and lists and cards take the full width with justified text. Titles stay left (justifying a short line only spreads its words). Icons, photos and the guide link stay at the left. The tip pills spread across the row.
+
+Some elements keep their own alignment on purpose:
+
+- Form fields: labels, hints and errors align with the text inside the field.
+- Option rows, such as the document types, are buttons and keep the full width with left text.
+- The buttons follow `ui.presentation.ctaAlignment`, and the stepper follows `components.stepper.alignment`.
+- The preparation illustrations follow `branding.illustrations.<place>.position`.
+- The `Powered by` line is always centered.
+
 ## Card size and density
 
-`theming.container.size` limits how wide the card grows (`adaptive`, `sm`, `md`, or `lg`). `adaptive` fills a phone-width container and is a panel in a wider one, from 28rem growing to 32rem as the container gets wider. When the container is wider than the card, the card height follows the card width instead of filling the container. `theming.density` changes the spacing (`compact`, `comfortable`, or `spacious`). How the card fills your page is described in [Layout](web-sdk.md#layout).
+`theming.container.size` limits how wide the card grows (`adaptive`, `sm`, `md`, or `lg`). `adaptive` fills a phone-width container and is a panel in a wider one, from 28rem growing to 32rem as the container gets wider. When the container is wider than the card, the card height follows the card width instead of filling the container. `theming.density` changes the spacing (`compact`, `comfortable`, or `spacious`): the card padding, the gaps between sections, steps, and list items, and the margins around them, on every screen and at every width. It does not change the size of buttons or fields; `components.button.size` and `components.input.size` do that. `comfortable` is the default layout. How the card fills your page is described in [Layout](web-sdk.md#layout).
 
 ## Audio guides
 
 `ui.showGuides` (default `true`) shows the narrated instruction screens on document capture and liveness, and the control that opens them. Set it to `false` to leave those screens out. The capture and liveness steps still run. Omitting the key keeps the guides visible.
+
+`ui.showNextSteps` (default `true`) shows the "what happens next" steps on the result success screen. `ui.showErrorTips` (default `true`) shows the advice card on error screens: an interrupted capture, a rejected document photo or selfie, and a failed submission. With `false`, the screen keeps its title, message, and actions. The numbered steps that explain how to allow the camera are not tips and always show, because they are how the person continues.
 
 ```javascript
 sdk.setConfig({
@@ -283,9 +329,38 @@ sdk.setConfig({
 });
 ```
 
+## Intro headers
+
+`ui.headerIcon` sets, screen by screen, where the welcome, document and selfie screens put their icon or illustration. Each screen accepts only the placements designed for it, and `default` keeps the screen as it is today:
+
+| Key | Values | What the value does |
+|-----|--------|---------------------|
+| `headerIcon.intro` | `default`, `inline` | `inline`: an icon in a circle of the primary color before the header, with `intro.header.reminder` as a small line over `intro.header.description`, and a divider in `theming.colors.*.iconAccent` under them. `intro.title` and `intro.journey.lead` follow under the divider |
+| `headerIcon.capture` | `default`, `above`, `inline` | `above`: the document illustration (yours from `branding.illustrations.captureIntro`, or the default one) over the title, at the file's own size up to 96px. `inline`: your illustration at icon size before the title text, or a small document icon in the title's color when the URL is empty |
+| `headerIcon.liveness` | `default`, `above`, `inline` | The same for the selfie screen, with `branding.illustrations.livenessIntro` and a face icon. Where `above` and `default` place the illustration horizontally is `branding.illustrations.<place>.position` |
+
+On the welcome screen with `inline`, an empty `intro.title` leaves only the lead under the divider, because the header already shows `intro.header.description`. `ui.hideIntroHeader` removes the header and the lead, never `intro.title`. On the document and selfie screens the graphic is placed by `branding.illustrations.<place>.position`, and the narrated guide never shows it. With `inline`, your illustration is drawn at icon size, or the SDK's own icon when the URL is empty. The texts are the same keys whatever the placement.
+
+```javascript
+sdk.setConfig({
+  ui: {
+    headerIcon: { intro: 'inline', capture: 'above', liveness: 'inline' },
+    lists: { variant: 'unordered' },
+  },
+  texts: {
+    es: {
+      intro: {
+        title: 'Te damos la bienvenida',
+        header: { reminder: 'Antes de empezar', description: 'Verifiquemos tu identidad' },
+      },
+    },
+  },
+});
+```
+
 ## Prepare tips
 
-`ui.lists.variant` (default `default`) sets how the tips on the document and selfie screens are drawn. `default` shows each tip as a pill, `ordered` numbers them, and `unordered` draws a bulleted list. The tip texts stay the same, and other lists are unchanged.
+`ui.lists.variant` (default `default`) sets how the tips on the document and selfie screens are drawn. `default` shows each tip as a pill, `ordered` numbers them, and `unordered` draws a bulleted list. The tip texts stay the same, and other lists are unchanged. The bullets and numbers use `theming.colors.*.iconAccent`, which matches `text` until you set it.
 
 ```javascript
 sdk.setConfig({
@@ -322,7 +397,7 @@ The welcome screen outlines the verification: a numbered list of what the person
 | `intro.journey.lead` | The header subtitle, under the header title and above the list |
 | `intro.journey.document.title`, `.description` | Shown when the flow includes the document steps |
 | `intro.journey.selfie.title`, `.description` | Shown when the flow includes the selfie |
-| `intro.journey.confirmation.title`, `.description` | The final review |
+| `intro.journey.confirmation.title` | The closing line under the list, about the final review. Shown when the flow includes the result |
 | `intro.prepare.title` | Panel heading |
 | `intro.prepare.items.document.title` | Shown when the flow includes the document steps |
 | `intro.prepare.items.lighting.title` | Shown when the flow includes the document capture or the selfie |
@@ -406,6 +481,12 @@ Waiting screens show a card of tips under their title; error and result screens 
 | `errors.cameraDeniedTitle` | Heading of the screens that need the camera permission |
 | `errors.cameraHelp.items.settings`, `.allow` (`.title`, `.description`) | Numbered steps to allow the camera on those screens |
 | `capture.viewGuide` | Button back to the document guide on that screen, when audio guides are on |
+| `capture.guide.title`, `liveness.guide.title` | Title of the visual guide opened from "Ver guía" (`ui.showGuides`) |
+| `capture.guide.reviewing`, `liveness.guide.reviewing` | Line under the guide title while the voice plays. `{seconds}` is replaced by the countdown; without it, no count is shown |
+| `capture.guide.hint`, `liveness.guide.hint` | Line under the guide title once the voice has ended |
+| `capture.guide.framed` | Label of the correct example in the document guide. The three wrong examples use `capture.intro.prepare.items.reflections.title`, `.uncovered.title` and `capture.requirements.items.legible.title` |
+| `liveness.guide.distance` | Label on the selfie guide illustration |
+| `capture.guide.mute`, `.unmute`, `.close` and the same under `liveness.guide` | Accessible names of the guide's voice toggle and close button |
 | `documentType.passportSublabel`, `documentType.drivingLicenseSublabel` | Line under the passport and driving license options. `documentType.nationalIdSublabel` is the national ID's |
 
 Every `title` of these cards is the small heading inside the card (`capture.waitTips.title`, `result.next.title`, `errors.cameraHelp.title`, and so on).

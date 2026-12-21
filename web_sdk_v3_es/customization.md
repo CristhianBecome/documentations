@@ -49,10 +49,10 @@ sdk.setConfig({
 | Dominio | Descripción | Opciones Clave |
 |---------|-------------|----------------|
 | `theming` | Colores, fuentes, espaciado, lenguaje visual | `appearance`, `colors.light/dark`, `typography.fontFamily`, `density`, `radius`, `shadows`, `container.size` |
-| `components` | Presentación de controles | `button.size`, `input.labelStyle` (`outside`, `static-top`, `floating`), `input.size`, `stepper.variant`, `stepper.position`, `closeButton.variant`, `errorBox.variant` |
-| `branding` | Logo y assets de branding | `logo.url`, `logo.position`, `logo.size`, `logo.opacity`, `logo.scale`, `logo.shadow`, `logo.radius` |
+| `components` | Presentación de controles | `button.size`, `input.labelStyle` (`outside`, `static-top`, `floating`), `input.size`, `stepper.variant`, `stepper.position`, `stepper.width`, `stepper.alignment`, `closeButton.variant`, `errorBox.variant` |
+| `branding` | Logo y assets de branding | `logo.url`, `logo.position`, `logo.size`, `logo.opacity`, `logo.scale`, `logo.shadow`, `logo.radius`, `illustrations` |
 | `texts` | Strings de texto internacionalizados | Organizados por locale y namespace. Ver [Textos y locales](#textos-y-locales) |
-| `ui` | Toggles de presentación y confirmación | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `showGuides`, `atdpVariant`, `presentation`, `lists` |
+| `ui` | Toggles de presentación y confirmación | `confirmations`, `hideIntroHeader`, `hideIntroStep`, `hideCaptureIntro`, `hideLivenessIntro`, `showStatusIcons`, `showGuides`, `showNextSteps`, `showErrorTips`, `atdpVariant`, `presentation`, `lists`, `headerIcon` |
 
 ## Animación de entrada
 `ui.presentation.entrance` define cómo aparecen `<become-kyc-sdk>` y `<become-button>` al abrirse. Se reproduce una vez, cuando la verificación se hace visible, después del indicador de carga; al pasar de un paso a otro se mantiene el fade de los pasos. La página alojada abierta como enlace no tiene animación de entrada, sea cual sea este valor.
@@ -169,7 +169,9 @@ Configura `primaryText` con un color que se lea en ambos extremos. Los campos es
 ## Stepper y control de cierre
 
 - `components.stepper.variant`: `default` (un segmento por paso; el actual con el color pleno y los completados más claros), `progress` (barra con etiqueta), `dots` (un punto por paso, el actual alargado) o `numbered` (un círculo numerado por paso, unidos por líneas; en una tarjeta angosta muestra los pasos alrededor del actual).
-- `components.stepper.position`: `bottom` deja el indicador en el pie. `top` lo lleva a la parte superior de la tarjeta. Un stepper `dots` o `progress` se ubica en la barra superior, en el espacio que dejan libre el logo y el control de cierre. Los puntos se mantienen en esa línea y se reducen un poco en tarjetas angostas. Una barra `progress` pasa a una fila propia debajo cuando la tarjeta es demasiado angosta para mostrarla con su etiqueta. Un stepper `default` o `numbered` arriba siempre ocupa su propia fila. Ahí los círculos numerados se dibujan un tamaño más pequeño que `stepper.size`, para no competir con el título del paso.
+- `components.stepper.position`: `bottom` (por defecto) deja el indicador en el pie. `top-below` lo pone en una fila propia justo debajo de la fila del logo y el cierre, `top-above` en una fila propia encima. `top`, el nombre anterior de `top-below`, sigue funcionando. El logo y el control de cierre siempre comparten su fila, y el stepper no se mueve con la posición del logo ni con la variante del cierre. Arriba, los círculos numerados se dibujan un tamaño más pequeños que `stepper.size`, para no competir con el título del paso.
+- `components.stepper.width`: `compact` (por defecto) mantiene el ancho propio de cada variante. `full` ocupa toda la fila: los segmentos o la barra de progreso la llenan. `numbered` ya ocupa su fila.
+- `components.stepper.alignment`: `left`, `center` (por defecto) o `right`, en la fila donde esté el stepper. Con `full`, ubica los puntos y la etiqueta de progreso.
 - `components.closeButton.variant`: `close` muestra una X. `back` muestra una flecha de retroceso al inicio de la barra superior. Sale del flujo igual que la X, incluido el diálogo de confirmación cuando `ui.confirmations.close` está activo, y se anuncia como "Cerrar". Con un logo arriba a la izquierda, la flecha va primero y el logo la sigue.
 
 El control de cierre aparece solo en modo `overlay`, y no en la pantalla de éxito del paso de resultado: una vez enviada la verificación, el botón de finalizar es la única salida, así tu página siempre recibe `userFinished`. Sigue disponible mientras se envía y cuando el envío falla. Los defaults conservan el aspecto actual: stepper segmentado en el pie y una X.
@@ -250,13 +252,57 @@ Un `logo.background` transparente no encoge el dibujo. Un color rellena el recua
 
 La esquina del logo es `branding.logo.radius` (de fábrica `lg`, 16px) y su elevación es `branding.logo.shadow`: `none` (por defecto), `xs`, `sm`, `md` o `lg`, la misma escala que los botones. Ninguna sigue `radius.card` o `shadows.card`. La sombra del logo también usa el color de sombra.
 
+## Ilustraciones
+
+`branding.illustrations` reemplaza los gráficos propios del flujo por tus imágenes, una URL por lugar:
+
+| Lugar | Dónde se muestra | Con la URL vacía |
+|-------|------------------|------------------|
+| `captureIntro` | La ilustración de la pantalla de preparación del documento | La ilustración por defecto |
+| `livenessIntro` | La ilustración de la pantalla de preparación de la selfie | La ilustración por defecto |
+| `statusSuccess` | El ícono de Completado de la pantalla final de éxito, solo cuando `ui.showStatusIcons` es `true` | El ícono por defecto |
+| `closeConfirmation` | Sobre el título de la confirmación de cierre | Ninguna imagen |
+
+```javascript
+sdk.setConfig({
+  branding: {
+    illustrations: {
+      captureIntro: { url: 'https://cdn.example.com/brand/document.svg', position: 'left' },
+      statusSuccess: { url: 'https://cdn.example.com/brand/success.svg' },
+    },
+  },
+});
+```
+
+`captureIntro` y `livenessIntro` también aceptan `position`: `left`, `center` (por defecto) o `right`. Ubica la ilustración, la tuya o la de por defecto, horizontalmente en la pantalla o sobre el título (`ui.headerIcon.<step>` `default` o `above`). Es independiente de `ui.presentation.contentAlignment`: el texto mantiene su propia alineación. Con `inline` la ilustración va en la línea del título, así que sigue al título y `position` no tiene efecto.
+
+Cada imagen se dibuja como un archivo de imagen, así que conserva sus propios colores: los colores del tema no la recolorean. Se ajusta al espacio del gráfico que reemplaza y mantiene sus proporciones. La imagen de Completado ocupa el lugar de todo el ícono por defecto, círculo incluido, así que usa un archivo completo por sí mismo. Las imágenes son decorativas; el texto de la pantalla describe el paso. Si un archivo no se puede cargar, el lugar muestra lo mismo que con la URL vacía. Aloja los archivos donde prefieras; sirve cualquier URL que el navegador pueda cargar como imagen. Mantenlos livianos: un archivo grande retrasa la pantalla en la que está.
+
+## Alineación del contenido
+
+`ui.presentation.contentAlignment` (`left`, `center` por defecto, o `justify`) alinea el contenido de todas las pantallas y de los diálogos: títulos, descripciones, textos de política y legales, el ícono de estado, las listas de consejos, las tarjetas de información, la foto en revisión y la confirmación de cierre.
+
+- `left`: todo empieza en el borde izquierdo.
+- `center`: el texto se centra. Una lista o una tarjeta se centra como bloque, y sus filas quedan alineadas a la izquierda dentro de ella para que viñetas y números queden en línea. Las píldoras de consejos se centran como fila.
+- `justify`: el texto corrido se justifica, y las listas y tarjetas ocupan todo el ancho con el texto justificado. Los títulos quedan a la izquierda (justificar una línea corta solo separa sus palabras). Los íconos, las fotos y el enlace de la guía quedan a la izquierda. Las píldoras de consejos se reparten en la fila.
+
+Algunos elementos mantienen su propia alineación a propósito:
+
+- Campos de formulario: etiquetas, ayudas y errores se alinean con el texto dentro del campo.
+- Las filas de opciones, como los tipos de documento, son botones y ocupan todo el ancho con el texto a la izquierda.
+- Los botones siguen `ui.presentation.ctaAlignment`, y el stepper sigue `components.stepper.alignment`.
+- Las ilustraciones de preparación siguen `branding.illustrations.<place>.position`.
+- La línea `Powered by` siempre va centrada.
+
 ## Ancho de tarjeta y densidad
 
-`theming.container.size` limita qué tan ancho crece la tarjeta (`adaptive`, `sm`, `md`, o `lg`). `adaptive` llena un contenedor del ancho de un teléfono y es un panel en uno más ancho, de 28rem que crece hasta 32rem a medida que el contenedor se ensancha. Cuando el contenedor es más ancho que la tarjeta, el alto de la tarjeta sigue su ancho en lugar de llenar el contenedor. `theming.density` cambia el espaciado (`compact`, `comfortable`, o `spacious`). Cómo la tarjeta llena tu página se describe en [Layout](web-sdk.md#layout).
+`theming.container.size` limita qué tan ancho crece la tarjeta (`adaptive`, `sm`, `md`, o `lg`). `adaptive` llena un contenedor del ancho de un teléfono y es un panel en uno más ancho, de 28rem que crece hasta 32rem a medida que el contenedor se ensancha. Cuando el contenedor es más ancho que la tarjeta, el alto de la tarjeta sigue su ancho en lugar de llenar el contenedor. `theming.density` cambia el espaciado (`compact`, `comfortable`, o `spacious`): el padding de la tarjeta, la separación entre secciones, pasos y elementos de lista, y los márgenes alrededor de ellos, en todas las pantallas y en cualquier ancho. No cambia el tamaño de botones ni campos; eso lo hacen `components.button.size` y `components.input.size`. `comfortable` es el layout por defecto. Cómo la tarjeta llena tu página se describe en [Layout](web-sdk.md#layout).
 
 ## Guías con audio
 
 `ui.showGuides` (por defecto `true`) muestra las pantallas de instrucciones narradas en la captura del documento y en la prueba de vida, y el control que las abre. `false` las deja fuera. Esos pasos siguen ejecutándose. Si omites la clave, las guías siguen visibles.
+
+`ui.showNextSteps` (por defecto `true`) muestra los pasos de "qué sigue" en la pantalla de éxito del resultado. `ui.showErrorTips` (por defecto `true`) muestra la tarjeta de consejos en las pantallas de error: una captura interrumpida, una foto del documento o una selfie rechazada, y un envío fallido. Con `false`, la pantalla conserva su título, su mensaje y sus acciones. Los pasos numerados que explican cómo permitir la cámara no son consejos y se muestran siempre, porque son cómo la persona continúa.
 
 ```javascript
 sdk.setConfig({
@@ -283,9 +329,38 @@ sdk.setConfig({
 });
 ```
 
+## Encabezados de introducción
+
+`ui.headerIcon` define, pantalla por pantalla, dónde ponen su ícono o ilustración las pantallas de bienvenida, documento y selfie. Cada pantalla acepta solo las ubicaciones diseñadas para ella, y `default` deja la pantalla como es hoy:
+
+| Clave | Valores | Qué hace el valor |
+|-------|---------|-------------------|
+| `headerIcon.intro` | `default`, `inline` | `inline`: un ícono en un círculo del color primario antes del encabezado, con `intro.header.reminder` como línea pequeña sobre `intro.header.description`, y debajo un divisor en `theming.colors.*.iconAccent`. Debajo del divisor siguen `intro.title` e `intro.journey.lead` |
+| `headerIcon.capture` | `default`, `above`, `inline` | `above`: la ilustración del documento (la tuya de `branding.illustrations.captureIntro` o la de por defecto) sobre el título, a su propio tamaño hasta 96px. `inline`: tu ilustración a tamaño de ícono antes del texto del título, o un ícono pequeño de documento en el color del título cuando la URL está vacía |
+| `headerIcon.liveness` | `default`, `above`, `inline` | Lo mismo para la pantalla de la selfie, con `branding.illustrations.livenessIntro` y un ícono de rostro. Dónde ubican `above` y `default` la ilustración horizontalmente es `branding.illustrations.<place>.position` |
+
+En la bienvenida con `inline`, un `intro.title` vacío deja solo el lead debajo del divisor, porque el encabezado ya muestra `intro.header.description`. `ui.hideIntroHeader` quita el encabezado y el lead, nunca `intro.title`. En las pantallas de documento y selfie el gráfico lo ubica `branding.illustrations.<place>.position`, y la guía narrada nunca lo muestra. Con `inline`, tu ilustración se dibuja a tamaño de ícono, o el ícono propio del SDK cuando la URL está vacía. Los textos son las mismas claves en cualquier ubicación.
+
+```javascript
+sdk.setConfig({
+  ui: {
+    headerIcon: { intro: 'inline', capture: 'above', liveness: 'inline' },
+    lists: { variant: 'unordered' },
+  },
+  texts: {
+    es: {
+      intro: {
+        title: 'Te damos la bienvenida',
+        header: { reminder: 'Antes de empezar', description: 'Verifiquemos tu identidad' },
+      },
+    },
+  },
+});
+```
+
 ## Consejos de preparación
 
-`ui.lists.variant` (por defecto `default`) define cómo se muestran los consejos de las pantallas del documento y la selfie. `default` muestra cada consejo como una píldora, `ordered` los numera y `unordered` muestra una lista con viñetas. Los textos de los consejos no cambian, y las demás listas tampoco.
+`ui.lists.variant` (por defecto `default`) define cómo se muestran los consejos de las pantallas del documento y la selfie. `default` muestra cada consejo como una píldora, `ordered` los numera y `unordered` muestra una lista con viñetas. Los textos de los consejos no cambian, y las demás listas tampoco. Las viñetas y los números usan `theming.colors.*.iconAccent`, que coincide con `text` hasta que lo configures.
 
 ```javascript
 sdk.setConfig({
@@ -322,7 +397,7 @@ La pantalla de bienvenida anticipa la verificación: una lista numerada de lo qu
 | `intro.journey.lead` | El subtítulo del encabezado, bajo su título y sobre la lista |
 | `intro.journey.document.title`, `.description` | Se muestra cuando el flujo incluye los pasos del documento |
 | `intro.journey.selfie.title`, `.description` | Se muestra cuando el flujo incluye la selfie |
-| `intro.journey.confirmation.title`, `.description` | La revisión final |
+| `intro.journey.confirmation.title` | La línea de cierre bajo la lista, sobre la revisión final. Se muestra cuando el flujo incluye el resultado |
 | `intro.prepare.title` | Encabezado del panel |
 | `intro.prepare.items.document.title` | Se muestra cuando el flujo incluye los pasos del documento |
 | `intro.prepare.items.lighting.title` | Se muestra cuando el flujo incluye la captura del documento o la selfie |
@@ -406,6 +481,12 @@ Las pantallas de espera muestran una tarjeta de consejos bajo su título; las de
 | `errors.cameraDeniedTitle` | Encabezado de las pantallas que necesitan el permiso de la cámara |
 | `errors.cameraHelp.items.settings`, `.allow` (`.title`, `.description`) | Pasos numerados para permitir la cámara en esas pantallas |
 | `capture.viewGuide` | Botón que vuelve a la guía del documento en la pantalla de cámara interrumpida, cuando las guías de audio están activas |
+| `capture.guide.title`, `liveness.guide.title` | Título de la guía visual que se abre desde "Ver guía" (`ui.showGuides`) |
+| `capture.guide.reviewing`, `liveness.guide.reviewing` | Línea bajo el título de la guía mientras suena la voz. `{seconds}` se reemplaza por la cuenta regresiva; sin él, no se muestra la cuenta |
+| `capture.guide.hint`, `liveness.guide.hint` | Línea bajo el título de la guía cuando la voz terminó |
+| `capture.guide.framed` | Etiqueta del ejemplo correcto en la guía del documento. Los tres ejemplos incorrectos usan `capture.intro.prepare.items.reflections.title`, `.uncovered.title` y `capture.requirements.items.legible.title` |
+| `liveness.guide.distance` | Etiqueta de la ilustración de la guía de selfie |
+| `capture.guide.mute`, `.unmute`, `.close` y los mismos bajo `liveness.guide` | Nombres accesibles del botón de voz y del botón que cierra la guía |
 | `documentType.passportSublabel`, `documentType.drivingLicenseSublabel` | Línea bajo las opciones de pasaporte y licencia de conducir. `documentType.nationalIdSublabel` es la de la identificación nacional |
 
 El `title` de cada tarjeta es el encabezado pequeño dentro de ella (`capture.waitTips.title`, `result.next.title`, `errors.cameraHelp.title`, etc.).

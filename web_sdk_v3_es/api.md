@@ -294,7 +294,7 @@ La guía de estas opciones, con ejemplos y el orden de resolución, es [customiz
 
 | Grupo | Claves |
 |-------|--------|
-| Marca | `primary` (también el botón de acción principal), `iconAccent` (trazos de acento de las ilustraciones) |
+| Marca | `primary` (también el botón de acción principal), `iconAccent` (trazos de acento de las ilustraciones, el divisor de la bienvenida, y las viñetas y números de las listas de consejos `ordered` y `unordered`) |
 | Botón de acción principal | `primary`, `primaryHover`, `primaryActive`, `primaryText`, `primaryHoverText`, `primaryActiveText` |
 | Botón de acción secundaria | `secondary`, `secondaryHover`, `secondaryActive`, `secondaryText`, `secondaryHoverText`, `secondaryActiveText` |
 | Botón de acción de texto | `tertiary`, `tertiaryHover`, `tertiaryActive`, `tertiaryText`, `tertiaryHoverText`, `tertiaryActiveText` |
@@ -332,7 +332,9 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 | `stepper.show` | `boolean` | `true` |
 | `stepper.size` | `sm`, `md`, `lg` | `md` |
 | `stepper.variant` | `default`, `progress`, `dots`, `numbered` | `default` |
-| `stepper.position` | `bottom`, `top` | `bottom` |
+| `stepper.position` | `bottom` (pie), `top-below` (una fila debajo de la fila del logo y el cierre), `top-above` (una fila encima). Un `top` guardado se lee como `top-below` | `bottom` |
+| `stepper.width` | `compact`, `full`. `full` ocupa toda su fila | `compact` |
+| `stepper.alignment` | `left`, `center`, `right`. Dónde se ubica el stepper en su fila | `center` |
 | `closeButton.variant` | `close`, `back` | `close` |
 | `errorBox.variant` | `default`, `alert`, `danger` | `default` |
 
@@ -349,10 +351,17 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 | `logo.scale` | `1`–`1.4`. Amplía el dibujo dentro del recuadro. Un valor fuera de ese rango se dibuja en el extremo más cercano | `1` |
 | `logo.shadow` | `none`, `xs`, `sm`, `md`, `lg` | `none` |
 | `logo.radius` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | `lg` |
+| `illustrations.captureIntro.url` | URL de imagen. Reemplaza la ilustración de la pantalla de preparación del documento. Vacía mantiene la ilustración por defecto | `''` |
+| `illustrations.livenessIntro.url` | URL de imagen. Reemplaza la ilustración de la pantalla de preparación de la selfie. Vacía mantiene la ilustración por defecto | `''` |
+| `illustrations.captureIntro.position`, `illustrations.livenessIntro.position` | `left`, `center`, `right`. Ubicación horizontal de la ilustración de preparación en la pantalla o sobre el título, independiente de `ui.presentation.contentAlignment`. Sin efecto con `ui.headerIcon.<step>: 'inline'` | `center` |
+| `illustrations.statusSuccess.url` | URL de imagen. Reemplaza el ícono de Completado de la pantalla final de éxito. Solo se muestra cuando `ui.showStatusIcons` es `true` | `''` |
+| `illustrations.closeConfirmation.url` | URL de imagen. Se muestra sobre el título de la confirmación de cierre. Vacía no muestra imagen | `''` |
+
+Consulta [Ilustraciones](customization.md#ilustraciones).
 
 ### `texts`
 
-Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Los namespaces son `intro`, `atdp`, `contactValidation`, `documentType`, `countrySelection`, `capture`, `liveness`, `result`, `errors`, `confirmation`, `common` y `faceliveness`. Edítalos en el Dashboard; un valor de `setConfig()` reemplaza un string. El namespace `qr` (`desktopTitle`, `desktopBody`, `handoffTitle`, `handoffBody`, `continueHere`, `codeLabel`) se reemplaza con `setConfig()`. Ver [Textos y locales](customization.md#textos-y-locales).
+Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Los namespaces son `intro`, `atdp`, `contactValidation`, `documentType`, `countrySelection`, `capture`, `liveness`, `result`, `errors`, `confirmation`, `common` y `faceliveness`. Edítalos en el Dashboard; un valor de `setConfig()` reemplaza un string. El namespace `qr` (`desktopTitle`, `desktopBody`, `handoffTitle`, `handoffBody`, `continueHere`, `codeLabel`) se reemplaza con `setConfig()`. Una clave que el SDK ya no lee se ignora, así que una configuración anterior sigue cargando. Ver [Textos y locales](customization.md#textos-y-locales).
 
 ### `ui`
 
@@ -366,12 +375,18 @@ Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Lo
 | `hideLivenessIntro` | `boolean`. Omite la pantalla de preparación de la selfie e inicia la selfie directamente | `false` |
 | `showStatusIcons` | `boolean`. Muestra los íconos de Completado y Error | `false` |
 | `showGuides` | `boolean`. Muestra las pantallas de guía con audio. `false` oculta solo esas pantallas | `true` |
+| `showNextSteps` | `boolean`. Muestra los pasos de "qué sigue" en la pantalla de éxito del resultado | `true` |
+| `showErrorTips` | `boolean`. Muestra la tarjeta de consejos en las pantallas de error: captura interrumpida, foto del documento o selfie rechazada, envío fallido. Los pasos para permitir la cámara se muestran siempre | `true` |
 | `lists.variant` | `default`, `ordered`, `unordered`. Cómo se muestran los consejos del documento y la selfie | `default` |
+| `headerIcon.intro` | `default`, `inline`. `inline` pone un ícono antes del encabezado de la bienvenida, sobre un divisor. Ver [Encabezados de introducción](customization.md#encabezados-de-introducción) | `default` |
+| `headerIcon.capture` | `default`, `above`, `inline`. Dónde pone la pantalla del documento su ilustración: `above`, sobre el título, o `inline`, a tamaño de ícono antes del texto del título (el ícono de documento cuando no hay URL) | `default` |
+| `headerIcon.liveness` | `default`, `above`, `inline`. Lo mismo para la pantalla de la selfie | `default` |
 | `atdpVariant` | `inline`, `modal`. Cómo se muestran los términos de tratamiento de datos. Ver [Términos de tratamiento de datos](customization.md#términos-de-tratamiento-de-datos) | `inline` |
-| `presentation.contentAlignment` | `left`, `center`, `justify` | `center` |
-| `presentation.contentVerticalAlignment` | `top`, `center`, `bottom` | `top` |
+| `presentation.contentAlignment` | `left`, `center`, `justify`. Cómo alinea su contenido cada pantalla y diálogo. Ver [Alineación del contenido](customization.md#alineación-del-contenido) | `center` |
+| `presentation.contentVerticalAlignment` | `top`, `center`, `bottom`. Dónde se ubica el contenido de una pantalla en el espacio sobre sus botones, que siguen abajo: arriba, al centro o junto a los botones. El título del paso sobre el contenido no se mueve. Las introducciones del documento y la selfie ya centran su contenido | `top` |
 | `presentation.ctaAlignment` | `left`, `center`, `right` | `center` |
-| `presentation.ctaLayout` | `responsive`, `stack`, `inline` | `responsive` |
+| `presentation.ctaLayout` | `responsive`, `stack`, `inline`. Cómo ubica una pantalla sus botones, igual en todas: `responsive` los apila a todo el ancho cuando el SDK mide menos de 720px y los pone lado a lado cuando es más ancho; `stack` siempre los apila; `inline` siempre los pone lado a lado | `responsive` |
+| `presentation.ctaPrimaryPosition` | `end`, `start`. Dónde va el botón principal entre los botones de una pantalla: `end` lo pone al final (debajo de los demás, o a su derecha), `start` primero (encima, o a su izquierda). Los diálogos de confirmación mantienen su orden | `end` |
 | `presentation.entrance.type` | `scale`, `slide`, `reveal`, `none` | `scale` |
 | `presentation.entrance.direction` | `up`, `down`, `left`, `right` (para `slide` y `reveal`) | `up` |
 

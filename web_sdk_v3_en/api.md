@@ -294,7 +294,7 @@ The guide for these options, with examples and resolution order, is [customizati
 
 | Group | Keys |
 |-------|------|
-| Brand | `primary` (also the main action button), `iconAccent` (accent strokes of the step illustrations) |
+| Brand | `primary` (also the main action button), `iconAccent` (accent strokes of the step illustrations, the welcome divider, and the bullets and numbers of the `ordered` and `unordered` tip lists) |
 | Main action button | `primary`, `primaryHover`, `primaryActive`, `primaryText`, `primaryHoverText`, `primaryActiveText` |
 | Secondary action button | `secondary`, `secondaryHover`, `secondaryActive`, `secondaryText`, `secondaryHoverText`, `secondaryActiveText` |
 | Text action button | `tertiary`, `tertiaryHover`, `tertiaryActive`, `tertiaryText`, `tertiaryHoverText`, `tertiaryActiveText` |
@@ -332,7 +332,9 @@ Colors are hex values, color names, or functions such as `rgb()`, `hsl()`, `oklc
 | `stepper.show` | `boolean` | `true` |
 | `stepper.size` | `sm`, `md`, `lg` | `md` |
 | `stepper.variant` | `default`, `progress`, `dots`, `numbered` | `default` |
-| `stepper.position` | `bottom`, `top` | `bottom` |
+| `stepper.position` | `bottom` (footer), `top-below` (a row under the logo and close row), `top-above` (a row over it). A saved `top` reads as `top-below` | `bottom` |
+| `stepper.width` | `compact`, `full`. `full` spans its row | `compact` |
+| `stepper.alignment` | `left`, `center`, `right`. Where the stepper sits in its row | `center` |
 | `closeButton.variant` | `close`, `back` | `close` |
 | `errorBox.variant` | `default`, `alert`, `danger` | `default` |
 
@@ -349,10 +351,17 @@ Colors are hex values, color names, or functions such as `rgb()`, `hsl()`, `oklc
 | `logo.scale` | `1`–`1.4`. Enlarges the artwork inside the slot. Values outside that range are drawn at the nearest end | `1` |
 | `logo.shadow` | `none`, `xs`, `sm`, `md`, `lg` | `none` |
 | `logo.radius` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | `lg` |
+| `illustrations.captureIntro.url` | Image URL. Replaces the illustration on the document preparation screen. Empty keeps the default illustration | `''` |
+| `illustrations.livenessIntro.url` | Image URL. Replaces the illustration on the selfie preparation screen. Empty keeps the default illustration | `''` |
+| `illustrations.captureIntro.position`, `illustrations.livenessIntro.position` | `left`, `center`, `right`. Horizontal place of the preparation illustration in the screen or over the title, independent of `ui.presentation.contentAlignment`. No effect with `ui.headerIcon.<step>: 'inline'` | `center` |
+| `illustrations.statusSuccess.url` | Image URL. Replaces the Completed icon on the final success screen. Shown only when `ui.showStatusIcons` is `true` | `''` |
+| `illustrations.closeConfirmation.url` | Image URL. Shown above the title of the close confirmation. Empty shows no image | `''` |
+
+See [Illustrations](customization.md#illustrations).
 
 ### `texts`
 
-Texts by locale, then by namespace: `texts.<locale>.<namespace>.<key>`. The namespaces are `intro`, `atdp`, `contactValidation`, `documentType`, `countrySelection`, `capture`, `liveness`, `result`, `errors`, `confirmation`, `common`, and `faceliveness`. Edit them in the Dashboard; a `setConfig()` value replaces one string. The `qr` namespace (`desktopTitle`, `desktopBody`, `handoffTitle`, `handoffBody`, `continueHere`, `codeLabel`) is replaced with `setConfig()`. See [Texts and locales](customization.md#texts-and-locales).
+Texts by locale, then by namespace: `texts.<locale>.<namespace>.<key>`. The namespaces are `intro`, `atdp`, `contactValidation`, `documentType`, `countrySelection`, `capture`, `liveness`, `result`, `errors`, `confirmation`, `common`, and `faceliveness`. Edit them in the Dashboard; a `setConfig()` value replaces one string. The `qr` namespace (`desktopTitle`, `desktopBody`, `handoffTitle`, `handoffBody`, `continueHere`, `codeLabel`) is replaced with `setConfig()`. A key the SDK no longer reads is ignored, so an older configuration still loads. See [Texts and locales](customization.md#texts-and-locales).
 
 ### `ui`
 
@@ -366,12 +375,18 @@ Texts by locale, then by namespace: `texts.<locale>.<namespace>.<key>`. The name
 | `hideLivenessIntro` | `boolean`. Skip the selfie preparation screen and start the selfie directly | `false` |
 | `showStatusIcons` | `boolean`. Show the Completed and Error icons | `false` |
 | `showGuides` | `boolean`. Show the audio-guided instruction screens. `false` hides those screens only | `true` |
+| `showNextSteps` | `boolean`. Show the "what happens next" steps on the result success screen | `true` |
+| `showErrorTips` | `boolean`. Show the advice card on error screens: interrupted capture, rejected document photo or selfie, failed submission. Camera permission steps always show | `true` |
 | `lists.variant` | `default`, `ordered`, `unordered`. How the document and selfie tips are drawn | `default` |
+| `headerIcon.intro` | `default`, `inline`. `inline` puts an icon before the welcome header, over a divider. See [Intro headers](customization.md#intro-headers) | `default` |
+| `headerIcon.capture` | `default`, `above`, `inline`. Where the document screen puts its illustration: `above` the title, or `inline` at icon size before the title text (the document icon when no URL is set) | `default` |
+| `headerIcon.liveness` | `default`, `above`, `inline`. The same for the selfie screen | `default` |
 | `atdpVariant` | `inline`, `modal`. How the data treatment terms are shown. See [Data treatment terms](customization.md#data-treatment-terms) | `inline` |
-| `presentation.contentAlignment` | `left`, `center`, `justify` | `center` |
-| `presentation.contentVerticalAlignment` | `top`, `center`, `bottom` | `top` |
+| `presentation.contentAlignment` | `left`, `center`, `justify`. How every screen and dialog aligns its content. See [Content alignment](customization.md#content-alignment) | `center` |
+| `presentation.contentVerticalAlignment` | `top`, `center`, `bottom`. Where a screen's content sits in the space above its buttons, which stay at the bottom: at the top, in the middle, or on the buttons. The step title above the content does not move. The document and selfie introductions already center their content | `top` |
 | `presentation.ctaAlignment` | `left`, `center`, `right` | `center` |
-| `presentation.ctaLayout` | `responsive`, `stack`, `inline` | `responsive` |
+| `presentation.ctaLayout` | `responsive`, `stack`, `inline`. How a screen lays out its buttons, the same on every screen: `responsive` stacks them at full width when the SDK is narrower than 720px and puts them side by side when it is wider; `stack` always stacks them; `inline` always puts them side by side | `responsive` |
+| `presentation.ctaPrimaryPosition` | `end`, `start`. Where the main button sits among a screen's buttons: `end` puts it last (below the others, or to their right), `start` first (above, or to their left). Confirmation dialogs keep their order | `end` |
 | `presentation.entrance.type` | `scale`, `slide`, `reveal`, `none` | `scale` |
 | `presentation.entrance.direction` | `up`, `down`, `left`, `right` (for `slide` and `reveal`) | `up` |
 
