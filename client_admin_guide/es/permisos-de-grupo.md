@@ -6,13 +6,12 @@ La columna **Necesita** indica el permiso del que depende cada uno. Al marcar un
 
 ## Validaciones
 
-![Listado de Validaciones con el botón Descargar CSV y el icono para abrir el detalle](./assets/verifications.png)
+![Listado de Validaciones con el icono para abrir el detalle](./assets/verifications.png)
 
 | Permiso | Qué permite | Necesita |
 |---|---|---|
 | `verifications.view` | Entrar a **Validaciones**. | — |
 | `verifications.list` | Ver el listado de validaciones de la empresa. | `verifications.view` |
-| `verifications.export_csv` | Descargar el listado de validaciones en CSV con el botón **Descargar CSV**. | `verifications.list` |
 | `verifications.detail` | Abrir el detalle de una validación con el icono del ojo. | `verifications.list` |
 | `verifications.download_pdf` | Descargar una validación en PDF desde el botón **Descargar** de su detalle. | `verifications.detail` |
 | `verifications.export_pdf` | Exportar una validación en PDF. | `verifications.detail` |

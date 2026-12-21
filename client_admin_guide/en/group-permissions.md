@@ -6,13 +6,12 @@ The **Requires** column shows the permission each one depends on. When you selec
 
 ## Validations
 
-![Validations list with the Download CSV button and the icon that opens the detail](./assets/verifications.png)
+![Validations list with the icon that opens the detail](./assets/verifications.png)
 
 | Permission | What it allows | Requires |
 |---|---|---|
 | `verifications.view` | Open **Validations**. | — |
 | `verifications.list` | View the company's list of validations. | `verifications.view` |
-| `verifications.export_csv` | Download the list of validations as CSV with the **Download CSV** button. | `verifications.list` |
 | `verifications.detail` | Open the detail of a validation with the eye icon. | `verifications.list` |
 | `verifications.download_pdf` | Download a validation as PDF from the **Download** button in its detail. | `verifications.detail` |
 | `verifications.export_pdf` | Export a validation as PDF. | `verifications.detail` |

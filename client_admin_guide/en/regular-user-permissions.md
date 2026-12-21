@@ -6,7 +6,7 @@ In the top bar, a regular user sees **Validations** and **Revalidations**.
 
 ## Validations
 
-A regular user sees the list of the company's validations and can open the detail of each one with the eye icon. **Download CSV** does not appear in their list.
+A regular user sees the list of the company's validations and can open the detail of each one with the eye icon.
 
 ![Validations list as seen by a regular user](./assets/user-verifications.png)
 
@@ -40,6 +40,6 @@ A regular user can also view the company's list of revalidations.
 | `revalidations.view` | Open **Revalidations**. |
 | `revalidations.list` | View the list of revalidations. |
 
-With these initial permissions, a regular user has no access to **Fraud prevention**, **Analytics**, **Customization** or **Company administration**. They also cannot download the list of validations as CSV or view the reasons related to the document.
+With these initial permissions, a regular user has no access to **Fraud prevention**, **Analytics**, **Customization** or **Company administration**. They also cannot view the reasons related to the document.
 
 You can grant them those permissions through a group. See [Creating groups](creating-groups.md) and [Permissions you can assign from a group](group-permissions.md).

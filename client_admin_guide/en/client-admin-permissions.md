@@ -6,9 +6,9 @@ The top bar shows **Validations**, **Revalidations**, **Fraud prevention**, **An
 
 ## Validations
 
-**Validations** shows the list of your company's validations. **Download CSV**, at the top right, downloads the list. The eye icon in the **View** column opens the validation detail.
+**Validations** shows the list of your company's validations. The eye icon in the **View** column opens the validation detail.
 
-![Client administrator's Validations list, with the Download CSV button](./assets/verifications.png)
+![Client administrator's Validations list](./assets/verifications.png)
 
 The detail shows the basic information, the verification flags and the media files. **Download**, at the top right, downloads the validation as a PDF when it has files available.
 
@@ -19,7 +19,6 @@ The detail shows the basic information, the verification flags and the media fil
 | `verifications.view` | Open **Validations**. |
 | `verifications.list` | View the list of validations. |
 | `verifications.detail` | Open the detail of a validation. |
-| `verifications.export_csv` | Download the list of validations as CSV. |
 | `verifications.download_pdf` | Download a validation as PDF from its detail. |
 | `verifications.export_pdf` | Export a validation as PDF. |
 | `verifications.view_media` | View the validation's images. |

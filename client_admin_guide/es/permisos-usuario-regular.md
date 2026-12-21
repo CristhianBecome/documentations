@@ -6,7 +6,7 @@ En la barra superior, el usuario regular ve **Validaciones** y **Revalidaciones*
 
 ## Validaciones
 
-El usuario regular ve el listado de validaciones de la empresa y puede abrir el detalle de cada una con el icono del ojo. En su listado no aparece **Descargar CSV**.
+El usuario regular ve el listado de validaciones de la empresa y puede abrir el detalle de cada una con el icono del ojo.
 
 ![Listado de Validaciones visto por un usuario regular](./assets/user-verifications.png)
 
@@ -40,6 +40,6 @@ El usuario regular también puede consultar el listado de revalidaciones de la e
 | `revalidations.view` | Entrar a **Revalidaciones**. |
 | `revalidations.list` | Ver el listado de revalidaciones. |
 
-Con estos permisos iniciales, el usuario regular no tiene acceso a **Prevención de fraude**, **Analítica**, **Personalización** ni **Administración de la empresa**. Tampoco puede descargar el listado de validaciones en CSV ni ver los motivos relacionados con el documento.
+Con estos permisos iniciales, el usuario regular no tiene acceso a **Prevención de fraude**, **Analítica**, **Personalización** ni **Administración de la empresa**. Tampoco puede ver los motivos relacionados con el documento.
 
 Puedes otorgarle esos permisos mediante un grupo. Consulta [Creación de grupos](creacion-de-grupos.md) y [Permisos que puedes asignar desde un grupo](permisos-de-grupo.md).

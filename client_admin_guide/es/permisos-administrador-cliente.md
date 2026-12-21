@@ -6,9 +6,9 @@ En la barra superior ves **Validaciones**, **Revalidaciones**, **Prevención de 
 
 ## Validaciones
 
-En **Validaciones** ves el listado de validaciones de tu empresa. Arriba a la derecha está **Descargar CSV**, que descarga el listado. El icono del ojo, en la columna **Ver**, abre el detalle de la validación.
+En **Validaciones** ves el listado de validaciones de tu empresa. El icono del ojo, en la columna **Ver**, abre el detalle de la validación.
 
-![Listado de Validaciones del administrador de cliente, con el botón Descargar CSV](./assets/verifications.png)
+![Listado de Validaciones del administrador de cliente](./assets/verifications.png)
 
 En el detalle encuentras la información básica, los indicadores de verificación y los archivos multimedia. Arriba a la derecha está el botón **Descargar**, que descarga la validación en PDF cuando tiene archivos disponibles.
 
@@ -19,7 +19,6 @@ En el detalle encuentras la información básica, los indicadores de verificaci�
 | `verifications.view` | Entrar a **Validaciones**. |
 | `verifications.list` | Ver el listado de validaciones. |
 | `verifications.detail` | Abrir el detalle de una validación. |
-| `verifications.export_csv` | Descargar el listado de validaciones en CSV. |
 | `verifications.download_pdf` | Descargar una validación en PDF desde su detalle. |
 | `verifications.export_pdf` | Exportar una validación en PDF. |
 | `verifications.view_media` | Ver las imágenes de la validación. |
