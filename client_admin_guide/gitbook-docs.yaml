@@ -1,0 +1,19 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Guía de roles y permisos
+  structure:
+    - type: space
+      key: space-client-admin-guide-es
+      title: Español
+      path: es
+      default: true
+      content:
+        directory: ./es
+        language: es
+    - type: space
+      key: space-client-admin-guide-en
+      title: English
+      path: en
+      content:
+        directory: ./en
+        language: en
