@@ -276,13 +276,13 @@ The guide for these options, with examples and resolution order, is [customizati
 | `appearance` | `default`, `flat`, `material` | `default` |
 | `colors.light`, `colors.dark` | Palette objects, see below | SDK palettes |
 | `typography.fontFamily` | `Source Sans 3`, `Inter`, `Lora`, `JetBrains Mono` (see [customization.md](customization.md#font)) | `Source Sans 3` |
-| `typography.fontSizeBase` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 12–24px | 16px |
+| `typography.fontSizeBase` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 12–24px (`rem`/`em` as 16px; outside the range, the nearest edge) | 16px |
 | `density` | `compact`, `comfortable`, `spacious` | `comfortable` |
 | `radius.button` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | From `appearance` |
 | `radius.input` | `xs`, `sm`, `md`, `lg`, `xl` | From `appearance` |
 | `radius.card` | `xs`, `sm`, `md`, `lg`, `xl` | From `appearance` |
 | `radius.stepper` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | From `appearance` |
-| `borders.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 0–4px | 1px |
+| `borders.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 0–4px (same rule) | 1px |
 | `borders.style` | `solid`, `dashed`, `dotted` | `solid` |
 | `shadows.card` | `none`, `xs`, `sm`, `md`, `lg`, `xl` | `xs` |
 | `shadows.modal` | `none`, `xs`, `sm`, `md`, `lg`, `xl` | `md` |
@@ -323,7 +323,7 @@ Colors are hex values, color names, or functions such as `rgb()`, `hsl()`, `oklc
 |-------|--------|---------|
 | `button.size` | `sm`, `md`, `lg` | `md` |
 | `button.widthMode` | `full`, `adaptive`, `custom` | `adaptive` |
-| `button.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' \| '%' \| 'vw' }` | Content width. Used with `custom` |
+| `button.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' \| '%' \| 'vw' }`, 48–640px or 10–100 `%`/`vw` (same rule) | Content width. Used with `custom` |
 | `button.primaryVariant`, `button.primaryHoverVariant`, `button.primaryActiveVariant` | `contained`, `outlined`, `ghost`. Main action button at rest, hovered, pressed | `contained` |
 | `button.secondaryVariant`, `button.secondaryHoverVariant`, `button.secondaryActiveVariant` | Same values. Secondary action button | `outlined` |
 | `button.tertiaryVariant`, `button.tertiaryHoverVariant`, `button.tertiaryActiveVariant` | Same values. Text action button | `ghost` |
@@ -374,10 +374,10 @@ Texts by locale, then by namespace: `texts.<locale>.<namespace>.<key>`. The name
 | `hideCaptureIntro` | `boolean`. Skip the document preparation screen and open the camera directly | `false` |
 | `hideLivenessIntro` | `boolean`. Skip the selfie preparation screen and start the selfie directly | `false` |
 | `showStatusIcons` | `boolean`. Show the Completed and Error icons | `false` |
-| `showGuides` | `boolean`. Show the audio-guided instruction screens. `false` hides those screens only | `true` |
+| `showGuides` | `boolean`. Narrate the document and selfie intros, with a mute control. `false` keeps the same screens, silent and without the control | `true` |
 | `showNextSteps` | `boolean`. Show the "what happens next" steps on the result success screen | `true` |
 | `showErrorTips` | `boolean`. Show the advice card on error screens: interrupted capture, rejected document photo or selfie, failed submission. Camera permission steps always show | `true` |
-| `lists.variant` | `default`, `ordered`, `unordered`. How the document and selfie tips are drawn | `default` |
+| `lists.variant` | `default`, `ordered`, `unordered`. How every list of tips is drawn (lists of steps stay numbered) | `default` |
 | `headerIcon.intro` | `default`, `inline`. `inline` puts an icon before the welcome header, over a divider. See [Intro headers](customization.md#intro-headers) | `default` |
 | `headerIcon.capture` | `default`, `above`, `inline`. Where the document screen puts its illustration: `above` the title, or `inline` at icon size before the title text (the document icon when no URL is set) | `default` |
 | `headerIcon.liveness` | `default`, `above`, `inline`. The same for the selfie screen | `default` |

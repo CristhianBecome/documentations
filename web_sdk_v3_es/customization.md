@@ -211,7 +211,7 @@ Orden de resolución, de menor a mayor prioridad:
 
 `appearance: "material"` con `shadows.card: "none"` mantiene las esquinas material y la elevación de diálogos, y elimina la sombra de tarjeta y botón. `appearance: "default"` con `radius.card: "xs"` cambia la esquina de la tarjeta y deja el resto de la UI actual en su lugar.
 
-El tamaño de fuente base se mantiene dentro de 12px–24px. Un valor fuera de ese rango se ignora y el SDK usa 16px. El ancho de borde se mantiene dentro de 0–4px.
+Las longitudes se dibujan dentro de un rango: el tamaño de fuente base entre 12 y 24px, el ancho de borde entre 0 y 4px, y el ancho personalizado de un botón entre 48 y 640px (o 10–100 `%` / `vw`). Un valor fuera del rango se dibuja en el borde más cercano. `rem` y `em` valen 16px cada uno, sea cual sea el tamaño raíz de tu página. `getConfigContract()` indica el rango de cada unidad (`units`).
 
 ### Fuente
 
@@ -283,7 +283,7 @@ Cada imagen se dibuja como un archivo de imagen, así que conserva sus propios c
 `ui.presentation.contentAlignment` (`left`, `center` por defecto, o `justify`) alinea el contenido de todas las pantallas y de los diálogos: títulos, descripciones, textos de política y legales, el ícono de estado, las listas de consejos, las tarjetas de información, la foto en revisión y la confirmación de cierre.
 
 - `left`: todo empieza en el borde izquierdo.
-- `center`: el texto se centra. Una lista o una tarjeta se centra como bloque, y sus filas quedan alineadas a la izquierda dentro de ella para que viñetas y números queden en línea. Las píldoras de consejos se centran como fila.
+- `center`: el texto se centra. Una lista o una tarjeta se centra como bloque, y sus filas quedan alineadas a la izquierda dentro de ella para que viñetas y números queden en línea.
 - `justify`: el texto corrido se justifica, y las listas y tarjetas ocupan todo el ancho con el texto justificado. Los títulos quedan a la izquierda (justificar una línea corta solo separa sus palabras). Los íconos, las fotos y el enlace de la guía quedan a la izquierda. Las píldoras de consejos se reparten en la fila.
 
 Algunos elementos mantienen su propia alineación a propósito:
@@ -298,9 +298,9 @@ Algunos elementos mantienen su propia alineación a propósito:
 
 `theming.container.size` limita qué tan ancho crece la tarjeta (`adaptive`, `sm`, `md`, o `lg`). `adaptive` llena un contenedor del ancho de un teléfono y es un panel en uno más ancho, de 28rem que crece hasta 32rem a medida que el contenedor se ensancha. Cuando el contenedor es más ancho que la tarjeta, el alto de la tarjeta sigue su ancho en lugar de llenar el contenedor. `theming.density` cambia el espaciado (`compact`, `comfortable`, o `spacious`): el padding de la tarjeta, la separación entre secciones, pasos y elementos de lista, y los márgenes alrededor de ellos, en todas las pantallas y en cualquier ancho. No cambia el tamaño de botones ni campos; eso lo hacen `components.button.size` y `components.input.size`. `comfortable` es el layout por defecto. Cómo la tarjeta llena tu página se describe en [Layout](web-sdk.md#layout).
 
-## Guías con audio
+## Voz de la introducción
 
-`ui.showGuides` (por defecto `true`) muestra las pantallas de instrucciones narradas en la captura del documento y en la prueba de vida, y el control que las abre. `false` las deja fuera. Esos pasos siguen ejecutándose. Si omites la clave, las guías siguen visibles.
+Los pasos del documento y de la selfie empiezan en una sola pantalla de introducción: el título del paso y una línea debajo, la ilustración, los consejos de `<step>.intro.prepare` y el botón para empezar. No tiene un cierre propio; el cierre del SDK en la cabecera de la tarjeta funciona como en todas las pantallas. `ui.showGuides` (por defecto `true`) controla solo la voz: con `true` la introducción se narra, en la esquina superior de la ilustración hay un control para silenciar y el botón para empezar muestra la cuenta regresiva (`<step>.guide.reviewing`) y espera a que la voz termine o se silencie. Con `false` la pantalla es la misma, sin voz y sin ese control. Para omitir la introducción, usa `ui.hideCaptureIntro` o `ui.hideLivenessIntro`.
 
 `ui.showNextSteps` (por defecto `true`) muestra los pasos de "qué sigue" en la pantalla de éxito del resultado. `ui.showErrorTips` (por defecto `true`) muestra la tarjeta de consejos en las pantallas de error: una captura interrumpida, una foto del documento o una selfie rechazada, y un envío fallido. Con `false`, la pantalla conserva su título, su mensaje y sus acciones. Los pasos numerados que explican cómo permitir la cámara no son consejos y se muestran siempre, porque son cómo la persona continúa.
 
@@ -358,9 +358,9 @@ sdk.setConfig({
 });
 ```
 
-## Consejos de preparación
+## Listas de consejos
 
-`ui.lists.variant` (por defecto `default`) define cómo se muestran los consejos de las pantallas del documento y la selfie. `default` muestra cada consejo como una píldora, `ordered` los numera y `unordered` muestra una lista con viñetas. Los textos de los consejos no cambian, y las demás listas tampoco. Las viñetas y los números usan `theming.colors.*.iconAccent`, que coincide con `text` hasta que lo configures.
+`ui.lists.variant` (por defecto `default`) define cómo se muestra cada lista de consejos: la preparación del documento y la selfie, los consejos mientras el SDK espera y los consejos de las pantallas de rechazo y error. `default` mantiene el aspecto propio de cada lista (filas numeradas con su descripción en las introducciones del documento y la selfie, un punto en las demás), `ordered` numera los consejos y `unordered` muestra viñetas. Las listas de pasos, como los pasos del permiso de cámara y lo que sigue, siguen numeradas. Los textos de los consejos no cambian. Las viñetas y los números usan `theming.colors.*.iconAccent`, que coincide con `text` hasta que lo configures.
 
 ```javascript
 sdk.setConfig({
@@ -444,6 +444,22 @@ Cualquier otro enlace en esos textos (`https://`, `mailto:`, `tel:`, una direcci
 
 `atdp.markdown` es el nombre anterior de `atdp.policy` y se sigue leyendo como `atdp.policy`. Si se envían los dos, se usa `atdp.policy`.
 
+### Títulos del documento y la selfie
+
+El título de cada pantalla dice de qué trata. Una espera tiene un título de estado con una línea debajo, y una interrupción tiene un título de error. Ninguna pantalla hereda el título de la introducción.
+
+| Pantalla | Título, subtítulo |
+|----------|-------------------|
+| Introducción del documento | `capture.title`, `capture.intro.subtitle` |
+| Captura automática del documento | `capture.auto.title`, `capture.auto.subtitle` |
+| Captura manual del documento | `capture.manualFront.title` o `capture.manualBack.title`, `capture.auto.subtitle` |
+| Cámara iniciando, documento en revisión | `capture.autoCaptureLoading` y `capture.loadingDescription`; `capture.analyzing` y `capture.analyzingDescription` |
+| Captura del documento interrumpida | `errors.title` (`errors.cameraDeniedTitle` cuando se niega la cámara) |
+| Introducción de la selfie | `liveness.intro.title`, `liveness.intro.subtitle` |
+| Cámara de la selfie | `liveness.capture.title`, `liveness.capture.subtitle` |
+| Cámara de la selfie iniciando, selfie en revisión | `liveness.processing.title` y `.subtitle`; `liveness.review.validating` |
+| Revisiones y rechazos | ver la tabla siguiente |
+
 ### Revisión y rechazo de la foto
 
 Después de cada foto, la persona la revisa contra una lista corta de requisitos. Si la foto se rechaza, los mismos requisitos aparecen bajo una línea que introduce el siguiente intento.
@@ -480,13 +496,10 @@ Las pantallas de espera muestran una tarjeta de consejos bajo su título; las de
 | `errors.title` | Encabezado de una pantalla de error que no tiene uno propio |
 | `errors.cameraDeniedTitle` | Encabezado de las pantallas que necesitan el permiso de la cámara |
 | `errors.cameraHelp.items.settings`, `.allow` (`.title`, `.description`) | Pasos numerados para permitir la cámara en esas pantallas |
-| `capture.viewGuide` | Botón que vuelve a la guía del documento en la pantalla de cámara interrumpida, cuando las guías de audio están activas |
-| `capture.guide.title`, `liveness.guide.title` | Título de la guía visual que se abre desde "Ver guía" (`ui.showGuides`) |
-| `capture.guide.reviewing`, `liveness.guide.reviewing` | Línea bajo el título de la guía mientras suena la voz. `{seconds}` se reemplaza por la cuenta regresiva; sin él, no se muestra la cuenta |
-| `capture.guide.hint`, `liveness.guide.hint` | Línea bajo el título de la guía cuando la voz terminó |
-| `capture.guide.framed` | Etiqueta del ejemplo correcto en la guía del documento. Los tres ejemplos incorrectos usan `capture.intro.prepare.items.reflections.title`, `.uncovered.title` y `capture.requirements.items.legible.title` |
-| `liveness.guide.distance` | Etiqueta de la ilustración de la guía de selfie |
-| `capture.guide.mute`, `.unmute`, `.close` y los mismos bajo `liveness.guide` | Nombres accesibles del botón de voz y del botón que cierra la guía |
+| `capture.viewGuide` | Botón que vuelve a la introducción del documento en la pantalla de cámara interrumpida. No se muestra con `ui.hideCaptureIntro` |
+| `capture.guide.reviewing`, `liveness.guide.reviewing` | Texto del botón para empezar en las introducciones del documento y la selfie mientras suena la voz (`ui.showGuides`) y lo retiene. `{seconds}` se reemplaza por la cuenta regresiva; sin él, no se muestra la cuenta |
+| `liveness.guide.distance` | Etiqueta de la ilustración de la introducción de la selfie |
+| `capture.guide.mute`, `.unmute` y los mismos bajo `liveness.guide` | Nombres accesibles del botón de voz. `capture.guide.title`, `capture.guide.hint`, `liveness.guide.title`, `liveness.guide.hint`, `capture.guide.framed`, `capture.guide.close`, `liveness.guide.close` y `liveness.viewGuide` ya no se usan: el título de la introducción y su única línea son el encabezado de la tarjeta (`capture.title` y `capture.intro.subtitle`, `liveness.intro.title` y `.subtitle`). Una configuración que los envía sigue cargando |
 | `documentType.passportSublabel`, `documentType.drivingLicenseSublabel` | Línea bajo las opciones de pasaporte y licencia de conducir. `documentType.nationalIdSublabel` es la de la identificación nacional |
 
 El `title` de cada tarjeta es el encabezado pequeño dentro de ella (`capture.waitTips.title`, `result.next.title`, `errors.cameraHelp.title`, etc.).

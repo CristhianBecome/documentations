@@ -211,7 +211,7 @@ Resolution order, from lowest to highest:
 
 `appearance: "material"` with `shadows.card: "none"` keeps the material corners and dialog elevation, and removes the card and button shadow. `appearance: "default"` with `radius.card: "xs"` changes the card corner and leaves the rest of the current UI in place.
 
-The base font size stays within 12px–24px. A value outside that range is ignored and the SDK uses 16px. Border width stays within 0–4px.
+Lengths are drawn inside a range: the base font size within 12–24px, the border width within 0–4px, and a custom button width within 48–640px (or 10–100 `%` / `vw`). A value outside it is drawn at the nearest edge. `rem` and `em` count as 16px each, whatever the root size of your page. `getConfigContract()` lists the range of each unit (`units`).
 
 ### Font
 
@@ -283,7 +283,7 @@ Each image is drawn as an image file, so it keeps its own colors: the theme colo
 `ui.presentation.contentAlignment` (`left`, `center` default, or `justify`) aligns the content of every screen and of the dialogs: titles, descriptions, policy and legal text, the status icon, tip lists, info cards, the photo under review, and the close confirmation.
 
 - `left`: everything starts at the left edge.
-- `center`: text is centered. A list or a card is centered as a block, and its rows stay left-aligned inside it so their bullets and numbers line up. The tip pills are centered as a row.
+- `center`: text is centered. A list or a card is centered as a block, and its rows stay left-aligned inside it so their bullets and numbers line up.
 - `justify`: running text is justified, and lists and cards take the full width with justified text. Titles stay left (justifying a short line only spreads its words). Icons, photos and the guide link stay at the left. The tip pills spread across the row.
 
 Some elements keep their own alignment on purpose:
@@ -298,9 +298,9 @@ Some elements keep their own alignment on purpose:
 
 `theming.container.size` limits how wide the card grows (`adaptive`, `sm`, `md`, or `lg`). `adaptive` fills a phone-width container and is a panel in a wider one, from 28rem growing to 32rem as the container gets wider. When the container is wider than the card, the card height follows the card width instead of filling the container. `theming.density` changes the spacing (`compact`, `comfortable`, or `spacious`): the card padding, the gaps between sections, steps, and list items, and the margins around them, on every screen and at every width. It does not change the size of buttons or fields; `components.button.size` and `components.input.size` do that. `comfortable` is the default layout. How the card fills your page is described in [Layout](web-sdk.md#layout).
 
-## Audio guides
+## Intro voice
 
-`ui.showGuides` (default `true`) shows the narrated instruction screens on document capture and liveness, and the control that opens them. Set it to `false` to leave those screens out. The capture and liveness steps still run. Omitting the key keeps the guides visible.
+The document and selfie steps open on one intro screen: the step title and one line under it, the illustration, the `<step>.intro.prepare` tips and the start button. It has no close of its own; the SDK close in the card header works as on every screen. `ui.showGuides` (default `true`) only controls the voice: with `true` the intro is narrated, a mute control sits on the top corner of the illustration, and the start button shows the countdown (`<step>.guide.reviewing`) and waits until the voice ends or is muted. With `false` the screen is the same, with no voice and no mute control. To skip the intro itself, use `ui.hideCaptureIntro` or `ui.hideLivenessIntro`.
 
 `ui.showNextSteps` (default `true`) shows the "what happens next" steps on the result success screen. `ui.showErrorTips` (default `true`) shows the advice card on error screens: an interrupted capture, a rejected document photo or selfie, and a failed submission. With `false`, the screen keeps its title, message, and actions. The numbered steps that explain how to allow the camera are not tips and always show, because they are how the person continues.
 
@@ -358,9 +358,9 @@ sdk.setConfig({
 });
 ```
 
-## Prepare tips
+## Tip lists
 
-`ui.lists.variant` (default `default`) sets how the tips on the document and selfie screens are drawn. `default` shows each tip as a pill, `ordered` numbers them, and `unordered` draws a bulleted list. The tip texts stay the same, and other lists are unchanged. The bullets and numbers use `theming.colors.*.iconAccent`, which matches `text` until you set it.
+`ui.lists.variant` (default `default`) sets how every list of tips is drawn: the document and selfie preparation tips, the tips while the SDK waits, and the advice on rejection and error screens. `default` keeps each list's own look (numbered rows with their descriptions on the document and selfie intros, a dot elsewhere), `ordered` numbers the tips, and `unordered` draws bullets. Lists of steps, such as the camera permission steps and what happens next, stay numbered. The tip texts stay the same. The bullets and numbers use `theming.colors.*.iconAccent`, which matches `text` until you set it.
 
 ```javascript
 sdk.setConfig({
@@ -444,6 +444,22 @@ Every other link in either text (`https://`, `mailto:`, `tel:`, a bare web or em
 
 `atdp.markdown` is the previous name of `atdp.policy` and is still read as `atdp.policy`. When both are sent, `atdp.policy` is used.
 
+### Document and selfie headings
+
+Each screen's title says what the screen is about. A wait is a status heading with a line under it, and an interruption takes an error heading. No screen inherits the intro's title.
+
+| Screen | Title, subtitle |
+|--------|-----------------|
+| Document intro | `capture.title`, `capture.intro.subtitle` |
+| Automatic document capture | `capture.auto.title`, `capture.auto.subtitle` |
+| Manual document capture | `capture.manualFront.title` or `capture.manualBack.title`, `capture.auto.subtitle` |
+| Camera starting, document being checked | `capture.autoCaptureLoading` and `capture.loadingDescription`; `capture.analyzing` and `capture.analyzingDescription` |
+| Interrupted document capture | `errors.title` (`errors.cameraDeniedTitle` when the camera is denied) |
+| Selfie intro | `liveness.intro.title`, `liveness.intro.subtitle` |
+| Selfie camera | `liveness.capture.title`, `liveness.capture.subtitle` |
+| Selfie camera starting, selfie being checked | `liveness.processing.title` and `.subtitle`; `liveness.review.validating` |
+| Reviews and rejections | see the table below |
+
 ### Photo review and rejection
 
 After each photo, the person reviews it against a short list of requirements. If the photo is rejected, the same requirements appear under a line that introduces the next attempt.
@@ -480,13 +496,10 @@ Waiting screens show a card of tips under their title; error and result screens 
 | `errors.title` | Heading of an error screen that has no heading of its own |
 | `errors.cameraDeniedTitle` | Heading of the screens that need the camera permission |
 | `errors.cameraHelp.items.settings`, `.allow` (`.title`, `.description`) | Numbered steps to allow the camera on those screens |
-| `capture.viewGuide` | Button back to the document guide on that screen, when audio guides are on |
-| `capture.guide.title`, `liveness.guide.title` | Title of the visual guide opened from "Ver guía" (`ui.showGuides`) |
-| `capture.guide.reviewing`, `liveness.guide.reviewing` | Line under the guide title while the voice plays. `{seconds}` is replaced by the countdown; without it, no count is shown |
-| `capture.guide.hint`, `liveness.guide.hint` | Line under the guide title once the voice has ended |
-| `capture.guide.framed` | Label of the correct example in the document guide. The three wrong examples use `capture.intro.prepare.items.reflections.title`, `.uncovered.title` and `capture.requirements.items.legible.title` |
-| `liveness.guide.distance` | Label on the selfie guide illustration |
-| `capture.guide.mute`, `.unmute`, `.close` and the same under `liveness.guide` | Accessible names of the guide's voice toggle and close button |
+| `capture.viewGuide` | Button back to the document intro on that screen. Not shown with `ui.hideCaptureIntro` |
+| `capture.guide.reviewing`, `liveness.guide.reviewing` | Label of the start button on the document and selfie intros while the voice plays (`ui.showGuides`) and holds it. `{seconds}` is replaced by the countdown; without it, no count is shown |
+| `liveness.guide.distance` | Label on the selfie intro illustration |
+| `capture.guide.mute`, `.unmute` and the same under `liveness.guide` | Accessible names of the voice toggle. `capture.guide.title`, `capture.guide.hint`, `liveness.guide.title`, `liveness.guide.hint`, `capture.guide.framed`, `capture.guide.close`, `liveness.guide.close` and `liveness.viewGuide` are no longer used: the intro's title and its one line are the card heading (`capture.title` and `capture.intro.subtitle`, `liveness.intro.title` and `.subtitle`). A configuration that sends them still loads |
 | `documentType.passportSublabel`, `documentType.drivingLicenseSublabel` | Line under the passport and driving license options. `documentType.nationalIdSublabel` is the national ID's |
 
 Every `title` of these cards is the small heading inside the card (`capture.waitTips.title`, `result.next.title`, `errors.cameraHelp.title`, and so on).

@@ -276,13 +276,13 @@ La guía de estas opciones, con ejemplos y el orden de resolución, es [customiz
 | `appearance` | `default`, `flat`, `material` | `default` |
 | `colors.light`, `colors.dark` | Objetos de paleta, ver abajo | Paletas del SDK |
 | `typography.fontFamily` | `Source Sans 3`, `Inter`, `Lora`, `JetBrains Mono` (ver [customization.md](customization.md#fuente)) | `Source Sans 3` |
-| `typography.fontSizeBase` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 12–24px | 16px |
+| `typography.fontSizeBase` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 12–24px (`rem`/`em` como 16px; fuera del rango, el borde más cercano) | 16px |
 | `density` | `compact`, `comfortable`, `spacious` | `comfortable` |
 | `radius.button` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | Según `appearance` |
 | `radius.input` | `xs`, `sm`, `md`, `lg`, `xl` | Según `appearance` |
 | `radius.card` | `xs`, `sm`, `md`, `lg`, `xl` | Según `appearance` |
 | `radius.stepper` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | Según `appearance` |
-| `borders.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 0–4px | 1px |
+| `borders.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 0–4px (misma regla) | 1px |
 | `borders.style` | `solid`, `dashed`, `dotted` | `solid` |
 | `shadows.card` | `none`, `xs`, `sm`, `md`, `lg`, `xl` | `xs` |
 | `shadows.modal` | `none`, `xs`, `sm`, `md`, `lg`, `xl` | `md` |
@@ -323,7 +323,7 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 |-------|---------|---------|
 | `button.size` | `sm`, `md`, `lg` | `md` |
 | `button.widthMode` | `full`, `adaptive`, `custom` | `adaptive` |
-| `button.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' \| '%' \| 'vw' }` | Ancho del contenido. Se usa con `custom` |
+| `button.width` | `{ value: number, unit: 'px' \| 'rem' \| 'em' \| '%' \| 'vw' }`, 48–640px o 10–100 `%`/`vw` (misma regla) | Ancho del contenido. Se usa con `custom` |
 | `button.primaryVariant`, `button.primaryHoverVariant`, `button.primaryActiveVariant` | `contained`, `outlined`, `ghost`. Botón de acción principal en reposo, con hover, presionado | `contained` |
 | `button.secondaryVariant`, `button.secondaryHoverVariant`, `button.secondaryActiveVariant` | Los mismos valores. Botón de acción secundaria | `outlined` |
 | `button.tertiaryVariant`, `button.tertiaryHoverVariant`, `button.tertiaryActiveVariant` | Los mismos valores. Botón de acción de texto | `ghost` |
@@ -374,10 +374,10 @@ Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Lo
 | `hideCaptureIntro` | `boolean`. Omite la pantalla de preparación del documento y abre la cámara directamente | `false` |
 | `hideLivenessIntro` | `boolean`. Omite la pantalla de preparación de la selfie e inicia la selfie directamente | `false` |
 | `showStatusIcons` | `boolean`. Muestra los íconos de Completado y Error | `false` |
-| `showGuides` | `boolean`. Muestra las pantallas de guía con audio. `false` oculta solo esas pantallas | `true` |
+| `showGuides` | `boolean`. Narra las introducciones del documento y la selfie, con un control para silenciar. `false` deja las mismas pantallas, sin voz y sin ese control | `true` |
 | `showNextSteps` | `boolean`. Muestra los pasos de "qué sigue" en la pantalla de éxito del resultado | `true` |
 | `showErrorTips` | `boolean`. Muestra la tarjeta de consejos en las pantallas de error: captura interrumpida, foto del documento o selfie rechazada, envío fallido. Los pasos para permitir la cámara se muestran siempre | `true` |
-| `lists.variant` | `default`, `ordered`, `unordered`. Cómo se muestran los consejos del documento y la selfie | `default` |
+| `lists.variant` | `default`, `ordered`, `unordered`. Cómo se muestra cada lista de consejos (las listas de pasos siguen numeradas) | `default` |
 | `headerIcon.intro` | `default`, `inline`. `inline` pone un ícono antes del encabezado de la bienvenida, sobre un divisor. Ver [Encabezados de introducción](customization.md#encabezados-de-introducción) | `default` |
 | `headerIcon.capture` | `default`, `above`, `inline`. Dónde pone la pantalla del documento su ilustración: `above`, sobre el título, o `inline`, a tamaño de ícono antes del texto del título (el ícono de documento cuando no hay URL) | `default` |
 | `headerIcon.liveness` | `default`, `above`, `inline`. Lo mismo para la pantalla de la selfie | `default` |
