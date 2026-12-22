@@ -30,8 +30,11 @@ La definición completa de cada ruta está en los enlaces de la columna **Ruta**
 | **POST** | [`/auth`](endpoints/auth.md) | `https://api.svi.becomedigital.net/api/v1/auth` |
 | **POST** | [`/newIdentity`](endpoints/verification-add.md) | `https://api.svi.becomedigital.net/api/v1/newIdentity` |
 | **GET** | [`/identity/<user_id>`](endpoints/verification-results.md) | `https://api.svi.becomedigital.net/api/v1/identity/<user_id>` |
+| **GET** | [`/identity/<user_id>/revalidations`](endpoints/verification-results.md#get-identityuser_idrevalidations) | `https://api.svi.becomedigital.net/api/v1/identity/<user_id>/revalidations` |
 | **POST** | [`/matches`](endpoints/re-verification.md) | `https://api.svi.becomedigital.net/api/v1/matches` |
 | **POST** | [`/matches/check`](endpoints/re-verification-results.md) | `https://api.svi.becomedigital.net/api/v1/matches/check` |
+| **GET** | [`/contract/<contract_id>/webhook`](endpoints/webhooks.md) | `https://api.svi.becomedigital.net/api/v1/contract/<contract_id>/webhook` |
+| **PUT** | [`/contract/<contract_id>/webhook`](endpoints/webhooks.md) | `https://api.svi.becomedigital.net/api/v1/contract/<contract_id>/webhook` |
 
 Autentíquese con **POST** [`/auth`](endpoints/auth.md) usando las credenciales **de sandbox** cuando pruebe escenarios `-TEST-*`. No mezcle credenciales de producción con flujos de prueba. Flujo de acceso: [Autenticación](authentication.md).
 

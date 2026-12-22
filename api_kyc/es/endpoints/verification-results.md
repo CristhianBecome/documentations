@@ -1,6 +1,8 @@
 # KYC - Consulta de Resultados
 
-Consulta el estado y resultado completo de una verificación de identidad previamente creada.
+Consulta el estado y resultado de una verificación de identidad previamente creada.
+
+La respuesta documentada corresponde a un usuario estándar de API (rol 1, sin reviewer).
 
 > **Sandbox:** Las respuestas pueden ser simuladas según el sufijo `-TEST-1`, `-TEST-2` o `-TEST-3` en el `user_id` (sin datos reales de verificación). Ver [Ambiente Sandbox](../sandbox.md).
 
@@ -21,6 +23,7 @@ Authorization: Bearer <tu_jwt_token>
 | Parámetro | Ubicación | Tipo   | Descripción                                                       |
 | --------- | --------- | ------ | ----------------------------------------------------------------- |
 | `user_id` | URL       | string | Identificador único del usuario definido al crear la verificación |
+| `include_names` | Query | boolean | Si es `true`, incluye `contract_name` cuando el contrato tiene nombre asignado |
 
 ### Ejemplo de solicitud
 
@@ -54,6 +57,7 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
   "id": 12345,
   "contract_id": 100,
   "company": "Empresa Demo",
+  "customer_id": "cliente_789",
   "created_at": "Sat, 25 Jul 2020 15:40:00 GMT",
   "fullname": "MARIA ELENA RODRIGUEZ SANTOS",
   "first_name": "MARIA ELENA",
@@ -85,6 +89,18 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
     "liveness_doc": null,
     "ubica": null
   },
+  "comply_advantage": {
+    "comply_advantage_result": null,
+    "comply_advantage_url": null
+  },
+  "separatedNames": {
+    "Names": "MARIA ELENA",
+    "LastNames": "RODRIGUEZ SANTOS",
+    "firstName": "MARIA",
+    "secondName": "ELENA",
+    "firstLastName": "RODRIGUEZ",
+    "secondLastName": "SANTOS"
+  },
   "one_to_many_score": 0.0,
   "one_to_many_user_id_matched": null,
   "media": {
@@ -109,9 +125,13 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
   "ip": "203.45.67.123",
   "data_policy_consent": "S",
   "status": "1",
+  "inactive_status": null,
+  "has_revalidations": false,
   "uuid": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2"
 }
 ```
+
+`customer_id` solo aparece si se envió en `POST /newIdentity`. `contract_name` solo aparece con `include_names=true` y si el contrato tiene nombre.
 
 ### ⏳ **202 - Verificación pendiente**
 
@@ -134,7 +154,7 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
 }
 ```
 
-**Explicación:** Cuando está `pending`, la mayoría de campos son `null` porque el procesamiento no ha terminado. Consulta nuevamente en 10-15 segundos.
+**Explicación:** La respuesta 202 usa la misma forma que la 200. Cuando está `pending`, la mayoría de campos son `null` porque el procesamiento no ha terminado. Consulta nuevamente en 10-15 segundos.
 
 ## Interpretación de resultados
 
@@ -144,8 +164,14 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
 
 * `id` - ID interno de la verificación
 * `contract_id` - ID del contrato utilizado
+* `contract_name` - Nombre del contrato. Solo con `include_names=true` y si está asignado
 * `company` - Nombre de la empresa
+* `customer_id` - Identificador enviado en `newIdentity`. Se omite si no se envió
 * `created_at` - Fecha y hora de creación
+* `separatedNames` - Nombres separados: `Names`, `LastNames`, `firstName`, `secondName`, `firstLastName`, `secondLastName`
+* `has_revalidations` - `true` si la identidad tiene al menos una re-verificación. El detalle se consulta en [GET `/identity/<user_id>/revalidations`](#get-identityuser_idrevalidations)
+* `inactive_status` - Estado de inactividad. En una verificación activa suele ser `null`
+* `comply_advantage` - Resultado y URL de listas de vigilancia. Puede venir con `comply_advantage_result` y `comply_advantage_url` en `null`
 * `uuid` - Hash único del estado de verificación (cambia con cada actualización)
 
 **Datos extraídos del documento (OCR):**
@@ -373,6 +399,8 @@ Dependiendo de la configuración del contrato y los servicios habilitados, la re
     "country": "Colombia",
     "region": "Antioquia",
     "city": "Medellín",
+    "latitude": 6.2442,
+    "longitude": -75.5812,
     "is_safe": true
   }
 }
@@ -385,13 +413,30 @@ Dependiendo de la configuración del contrato y los servicios habilitados, la re
 ```json
 {
   "registry": {
-    "status": "ACTIVA",
-    "nuip": "9876543210"
+    "fullName": "MARIA ELENA RODRIGUEZ SANTOS",
+    "issuePlace": "MEDELLIN",
+    "issueDepartment": "ANTIOQUIA",
+    "emissionDate": "Tue, 22 Aug 2018 12:00:00",
+    "ageRange": null,
+    "name": "MARIA",
+    "middleName": "ELENA",
+    "surname": "RODRIGUEZ",
+    "secondSurname": "SANTOS",
+    "gender": "F",
+    "status": "VIGENTE",
+    "document_status": "VIGENTE",
+    "nuip": "9876543210",
+    "savingAccountsCount": 0,
+    "bankAccountsCount": 0,
+    "financialIndustryDebtsCount": 0,
+    "solidarityIndustryDebtsCount": 0,
+    "serviceIndustryDebtsCount": 0,
+    "commercialIndustryDebtsCount": 0
   }
 }
 ```
 
-**Nota:** Los valores de `status` en el objeto `registry` son los mismos que se utilizan en la documentación de ANI Compliance. Consulta esa documentación para ver todos los códigos de estado disponibles: [Ver códigos de estado ANI Compliance](ani-compliance.md)
+**Nota:** Los valores de `status` en el objeto `registry` son los mismos que se utilizan en la documentación de ANI Compliance. Consulta esa documentación para ver todos los códigos de estado disponibles: [Ver códigos de estado ANI Compliance](../../../ani_compliance/endpoints/verification.md)
 
 **Objeto `ubica_response`:** Incluye historial de direcciones, teléfonos y emails:
 
@@ -595,7 +640,7 @@ Nuestro equipo comercial puede ayudarte a:
 
 **400 - Error en verificación:**
 
-* `"La verificacion tuvo un error"` - El procesamiento falló (OCR, liveness, servicios externos)
+* `"La verificacion tuvo un error"` - El procesamiento falló
 
 **401 - Autenticación:**
 
@@ -612,7 +657,70 @@ Nuestro equipo comercial puede ayudarte a:
 * `202` - Verificación en proceso (pending)
 * `400` - Error en el procesamiento
 * `401` - Token inválido
+* `403` - Sin acceso a la compañía o al contrato
 * `404` - user\_id no encontrado
+
+## GET `/identity/<user_id>/revalidations`
+
+Lista las re-verificaciones de una identidad. El detalle de `GET /identity/<user_id>` solo indica si existen (`has_revalidations`).
+
+**Grant type requerido:** `verification:get`
+
+Solicite el token en **POST** [`/auth`](auth.md) con `"grant_type": "verification:get"` antes de llamar a este endpoint.
+
+### Headers requeridos
+
+```http
+Authorization: Bearer <tu_jwt_token>
+```
+
+### Parámetros
+
+| Parámetro | Ubicación | Tipo | Descripción |
+| --------- | --------- | ---- | ----------- |
+| `user_id` | URL | string | Identificador del usuario |
+| `page` | Query | integer | Página, empieza en 1. Default: 1 |
+| `per_page` | Query | integer | Tamaño de página. Default: 10. Máximo: 50 |
+
+### Ejemplo de solicitud
+
+```bash
+curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_20250115/revalidations?page=1&per_page=10' \
+--header 'Authorization: Bearer <tu_jwt_token>'
+```
+
+### Respuesta 200
+
+```json
+{
+  "data": [
+    {
+      "executionId": "f850eaa8-db4e-468f-a5a3-14cffbf975c0",
+      "result": true,
+      "confidence": 95.41,
+      "liveness": 99.89,
+      "created_at": "2025-01-15T09:22:00",
+      "error_message": null,
+      "url": "https://..."
+    }
+  ],
+  "total": 1,
+  "pages": 1
+}
+```
+
+Si no hay re-verificaciones: `{ "data": [], "total": 0, "pages": 0 }`.
+
+`url` es una URL firmada de corta duración para la imagen de esa re-verificación.
+
+### Errores
+
+| HTTP | Causa |
+|------|-------|
+| 400 | Parámetros inválidos o página fuera de rango |
+| 401 | Token ausente o inválido |
+| 403 | Sin acceso a la compañía o al contrato |
+| 404 | Identidad no encontrada |
 
 ## Polling Request(Consulta periódica)
 
@@ -651,5 +759,6 @@ def esperar_resultado(user_id, token, max_intentos=12):
 ## Siguientes pasos
 
 * [Re-verificación (autenticación) →](re-verification.md)
+* [Resultados de re-verificación →](re-verification-results.md)
 * [Configurar webhooks →](webhooks.md)
 * [Crear nueva verificación →](verification-add.md)

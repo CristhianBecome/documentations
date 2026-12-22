@@ -1,6 +1,8 @@
 # KYC - Results Lookup
 
-Look up the status and full result of a previously created identity verification.
+Look up the status and result of a previously created identity verification.
+
+The documented response is for a standard API user (role 1, not a reviewer).
 
 > **Sandbox:** Responses may be simulated based on the `-TEST-1`, `-TEST-2`, or `-TEST-3` suffix on `user_id` (no real verification data). See [Sandbox Environment](../sandbox.md).
 
@@ -21,6 +23,7 @@ Authorization: Bearer <your_jwt_token>
 | Parameter | Location | Type   | Description                                                       |
 | --------- | -------- | ------ | ----------------------------------------------------------------- |
 | `user_id` | URL      | string | Unique user identifier defined when creating the verification |
+| `include_names` | Query | boolean | If `true`, includes `contract_name` when the contract has an assigned name |
 
 ### Request example
 
@@ -54,6 +57,7 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
   "id": 12345,
   "contract_id": 100,
   "company": "Empresa Demo",
+  "customer_id": "cliente_789",
   "created_at": "Sat, 25 Jul 2020 15:40:00 GMT",
   "fullname": "MARIA ELENA RODRIGUEZ SANTOS",
   "first_name": "MARIA ELENA",
@@ -85,6 +89,18 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
     "liveness_doc": null,
     "ubica": null
   },
+  "comply_advantage": {
+    "comply_advantage_result": null,
+    "comply_advantage_url": null
+  },
+  "separatedNames": {
+    "Names": "MARIA ELENA",
+    "LastNames": "RODRIGUEZ SANTOS",
+    "firstName": "MARIA",
+    "secondName": "ELENA",
+    "firstLastName": "RODRIGUEZ",
+    "secondLastName": "SANTOS"
+  },
   "one_to_many_score": 0.0,
   "one_to_many_user_id_matched": null,
   "media": {
@@ -109,9 +125,13 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
   "ip": "203.45.67.123",
   "data_policy_consent": "S",
   "status": "1",
+  "inactive_status": null,
+  "has_revalidations": false,
   "uuid": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2"
 }
 ```
+
+`customer_id` appears only if it was sent in `POST /newIdentity`. `contract_name` appears only with `include_names=true` and if the contract has a name.
 
 ### ⏳ **202 - Verification pending**
 
@@ -134,7 +154,7 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
 }
 ```
 
-**Explanation:** When status is `pending`, most fields are `null` because processing has not finished. Check again in 10-15 seconds.
+**Explanation:** A 202 response uses the same shape as a 200. When status is `pending`, most fields are `null` because processing has not finished. Check again in 10-15 seconds.
 
 ## Interpreting results
 
@@ -144,8 +164,14 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_
 
 * `id` - Internal verification ID
 * `contract_id` - Contract ID used
+* `contract_name` - Contract name. Only with `include_names=true` and if it is assigned
 * `company` - Company name
+* `customer_id` - Identifier sent in `newIdentity`. Omitted if it was not sent
 * `created_at` - Creation date and time
+* `separatedNames` - Split names: `Names`, `LastNames`, `firstName`, `secondName`, `firstLastName`, `secondLastName`
+* `has_revalidations` - `true` if the identity has at least one re-verification. Look up the detail with [GET `/identity/<user_id>/revalidations`](#get-identityuser_idrevalidations)
+* `inactive_status` - Inactive status. For an active verification it is usually `null`
+* `comply_advantage` - Watch-list result and URL. `comply_advantage_result` and `comply_advantage_url` may be `null`
 * `uuid` - Unique hash of the verification state (changes with each update)
 
 **Data extracted from the document (OCR):**
@@ -373,6 +399,8 @@ Depending on contract configuration and enabled services, the response may inclu
     "country": "Colombia",
     "region": "Antioquia",
     "city": "Medellín",
+    "latitude": 6.2442,
+    "longitude": -75.5812,
     "is_safe": true
   }
 }
@@ -385,13 +413,30 @@ Depending on contract configuration and enabled services, the response may inclu
 ```json
 {
   "registry": {
-    "status": "ACTIVA",
-    "nuip": "9876543210"
+    "fullName": "MARIA ELENA RODRIGUEZ SANTOS",
+    "issuePlace": "MEDELLIN",
+    "issueDepartment": "ANTIOQUIA",
+    "emissionDate": "Tue, 22 Aug 2018 12:00:00",
+    "ageRange": null,
+    "name": "MARIA",
+    "middleName": "ELENA",
+    "surname": "RODRIGUEZ",
+    "secondSurname": "SANTOS",
+    "gender": "F",
+    "status": "VIGENTE",
+    "document_status": "VIGENTE",
+    "nuip": "9876543210",
+    "savingAccountsCount": 0,
+    "bankAccountsCount": 0,
+    "financialIndustryDebtsCount": 0,
+    "solidarityIndustryDebtsCount": 0,
+    "serviceIndustryDebtsCount": 0,
+    "commercialIndustryDebtsCount": 0
   }
 }
 ```
 
-**Note:** `status` values in the `registry` object are the same as those used in the ANI Compliance documentation. See that documentation for all available status codes: [See ANI Compliance status codes](ani-compliance.md)
+**Note:** `status` values in the `registry` object are the same as those used in the ANI Compliance documentation. See that documentation for all available status codes: [See ANI Compliance status codes](../../../ani_compliance/endpoints/verification.md)
 
 **`ubica_response` object:** Includes address, phone, and email history:
 
@@ -595,7 +640,7 @@ Our commercial team can help you:
 
 **400 - Verification error:**
 
-* `"La verificacion tuvo un error"` - Processing failed (OCR, liveness, external services)
+* `"La verificacion tuvo un error"` - Processing failed
 
 **401 - Authentication:**
 
@@ -612,7 +657,70 @@ Our commercial team can help you:
 * `202` - Verification in progress (pending)
 * `400` - Processing error
 * `401` - Invalid token
+* `403` - No access to the company or contract
 * `404` - user\_id not found
+
+## GET `/identity/<user_id>/revalidations`
+
+Lists the re-verifications of an identity. `GET /identity/<user_id>` only indicates whether they exist (`has_revalidations`).
+
+**Required grant type:** `verification:get`
+
+Request the token with **POST** [`/auth`](auth.md) using `"grant_type": "verification:get"` before calling this endpoint.
+
+### Required headers
+
+```http
+Authorization: Bearer <your_jwt_token>
+```
+
+### Parameters
+
+| Parameter | Location | Type | Description |
+| --------- | -------- | ---- | ----------- |
+| `user_id` | URL | string | User identifier |
+| `page` | Query | integer | Page, starting at 1. Default: 1 |
+| `per_page` | Query | integer | Page size. Default: 10. Maximum: 50 |
+
+### Request example
+
+```bash
+curl --location 'https://api.svi.becomedigital.net/api/v1/identity/usuario_demo_20250115/revalidations?page=1&per_page=10' \
+--header 'Authorization: Bearer <your_jwt_token>'
+```
+
+### 200 response
+
+```json
+{
+  "data": [
+    {
+      "executionId": "f850eaa8-db4e-468f-a5a3-14cffbf975c0",
+      "result": true,
+      "confidence": 95.41,
+      "liveness": 99.89,
+      "created_at": "2025-01-15T09:22:00",
+      "error_message": null,
+      "url": "https://..."
+    }
+  ],
+  "total": 1,
+  "pages": 1
+}
+```
+
+If there are no re-verifications: `{ "data": [], "total": 0, "pages": 0 }`.
+
+`url` is a short-lived signed URL for that re-verification image.
+
+### Errors
+
+| HTTP | Cause |
+|------|-------|
+| 400 | Invalid parameters or page out of range |
+| 401 | Missing or invalid token |
+| 403 | No access to the company or contract |
+| 404 | Identity not found |
 
 ## Polling Request (Periodic lookup)
 
@@ -651,5 +759,6 @@ def wait_for_result(user_id, token, max_attempts=12):
 ## Next steps
 
 * [Re-verification (authentication) →](re-verification.md)
+* [Re-verification results →](re-verification-results.md)
 * [Configure webhooks →](webhooks.md)
 * [Create new verification →](verification-add.md)

@@ -27,7 +27,6 @@ La petición debe enviarse como `multipart/form-data` e incluir campos de texto 
 
 | Campo | Tipo | Descripción |
 |-------|------|-------------|
-| `user_id` | string | Identificador único del usuario (sin caracteres especiales ni espacios). Máximo 50 caracteres |
 | `contract_id` | string | ID del contrato activo de la empresa |
 | `file_type` | string | Tipo de documento: `national-id`, `passport`, `driving-license`, `proof-of-residency` |
 | `country` | string | Código ISO-2 del país (ej: CO, MX, US, AR) |
@@ -55,6 +54,10 @@ La petición debe enviarse como `multipart/form-data` e incluir campos de texto 
 | `nationalIdType` | string | Tipo específico de ID nacional (ej: CC, TI, CE) |
 | `specific_document_type` | string | Subtipo de documento específico |
 | `data_policy_consent` | string | Consentimiento de políticas de datos (S/N) |
+| `user_id` | string | Identificador único del usuario. Si se omite, la API genera un UUID y lo devuelve en la respuesta. Recomendado: letras, números, `-` y `_`. Máximo 50 caracteres |
+| `customer_id` | string | Identificador alfanumérico del cliente. No es único. Permite agrupar varios onboarding del mismo usuario. Caracteres: `A-Z`, `a-z`, `0-9`, `_` y `-`. Máximo 50 caracteres |
+| `attempt_hologram` | integer | Intento de holograma. Entero mayor o igual a 0. Si se omite, queda vacío |
+| `url_response` | string | URL de webhook solo para esta verificación. Si se envía, reemplaza la `webhook_url` del contrato en esta verificación |
 
 #### 📁 Archivos REQUERIDOS
 
@@ -179,8 +182,10 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/newIdentity' \
 ### Errores comunes
 
 **400 - Campos inválidos:**
-- `"Falta el 'user_id'"` - Campo obligatorio faltante
-- `"El user_id no debe contener caracteres especiales"` - Usar solo letras, números, `-` y `_`
+- `"Falta el 'contract_id'"` / `"Falta el 'file_type'"` / `"Falta el 'country'"` - Campo obligatorio faltante
+- `"user_id invalido"` - El `user_id` enviado no es válido
+- `"customer_id invalido"` - Usar solo letras, números, `-` y `_`, máximo 50 caracteres
+- `"attempt_hologram invalido"` - Debe ser un entero mayor o igual a 0
 - `"Debe enviar el estado si selecciona US"` - Falta campo `state` para country=US
 - `"El file_type no es válido"` - Usar: national-id, passport, driving-license, proof-of-residency
 

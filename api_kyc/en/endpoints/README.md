@@ -10,29 +10,17 @@ Become Digital’s KYC Verification API provides the following endpoint groups:
 
 - **POST** `/newIdentity` - Create a new identity verification (`grant_type`: `verification:create`)
 - **GET** `/identity/<user_id>` - Look up verification result by user_id (`grant_type`: `verification:get`)
+- **GET** `/identity/<user_id>/revalidations` - List re-verifications of an identity (`grant_type`: `verification:get`)
 - **POST** `/matches` - Re-verification via facial matching (`grant_type`: `reverification:create`)
 - **POST** `/matches/check` - Look up re-verification results (`grant_type`: `reverification:create`)
 - **GET** `/contract/<contract_id>/webhook` - Look up webhook configuration (`grant_type`: `verification:get`)
 - **PUT** `/contract/<contract_id>/webhook` - Update webhook URL and configuration (`grant_type`: `verification:update`)
 
-## Gov Checks - Government Verifications
-
-### Colombia
-- **POST** `/aniCompliance` - Verify national ID against ANI records
-
-## Complementary Services
-
-### Telco
-- **POST** `/telcoValidation` - Validate phone number
-
-### Email
-- **POST** `/email` - Validate email address
-
 ## Base URL
 
 `https://api.svi.becomedigital.net/api/v1`
 
-Production and sandbox share this same base URL and routes (`/auth`, `/newIdentity`, `/identity/…`, `/matches`, `/matches/check`). In sandbox you use **test credentials** and `-TEST-*` suffixes on `user_id` or `executionId`. Sandbox scenarios for `/newIdentity` and `/matches` are **direct REST API only** (not SDK). Details in [Sandbox Environment](../sandbox.md).
+Production and sandbox share this same base URL and routes (`/auth`, `/newIdentity`, `/identity/…`, `/matches`, `/matches/check`, `/contract/<contract_id>/webhook`). In sandbox you use **test credentials** and `-TEST-*` suffixes on `user_id` or `executionId`. Sandbox scenarios for `/newIdentity` and `/matches` are **direct REST API only** (not SDK). Details in [Sandbox Environment](../sandbox.md).
 
 ## Required headers
 
@@ -59,6 +47,7 @@ Authorization: Bearer <your_jwt_token>
 | **202** | Request accepted, processing pending |
 | **400** | Request error (missing or invalid parameters) |
 | **401** | Unauthorized (missing or invalid token) |
+| **403** | Forbidden (grant type not allowed or no access to the resource) |
 | **404** | Resource not found |
 | **412** | Precondition failed (data validation) |
 | **500** | Internal server error |
@@ -74,11 +63,7 @@ Authorization: Bearer <your_jwt_token>
 ### KYC Verification
 - [Create verification](verification-add.md)
 - [Look up individual result](verification-results.md)
+- [List re-verifications of an identity](verification-results.md#get-identityuser_idrevalidations)
 - [Re-verification (authentication)](re-verification.md)
 - [Re-verification results](re-verification-results.md)
 - [Webhooks - Per-contract configuration](webhooks.md)
-
-### Additional services
-- [ANI Colombia](ani-compliance.md)
-- [Telco validation](telco.md)
-- [Email validation](email.md)

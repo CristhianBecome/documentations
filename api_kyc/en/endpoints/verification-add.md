@@ -27,7 +27,6 @@ The request must be sent as `multipart/form-data` and include text fields and fi
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `user_id` | string | Unique user identifier (no special characters or spaces). Maximum 50 characters |
 | `contract_id` | string | Active company contract ID |
 | `file_type` | string | Document type: `national-id`, `passport`, `driving-license`, `proof-of-residency` |
 | `country` | string | ISO-2 country code (e.g.: CO, MX, US, AR) |
@@ -55,6 +54,10 @@ The request must be sent as `multipart/form-data` and include text fields and fi
 | `nationalIdType` | string | Specific national ID type (e.g.: CC, TI, CE) |
 | `specific_document_type` | string | Specific document subtype |
 | `data_policy_consent` | string | Data policy consent (S/N) |
+| `user_id` | string | Unique user identifier. If omitted, the API generates a UUID and returns it in the response. Recommended: letters, numbers, `-`, and `_`. Maximum 50 characters |
+| `customer_id` | string | Alphanumeric client identifier. It is not unique. Use it to group several onboarding records for the same user. Characters: `A-Z`, `a-z`, `0-9`, `_`, and `-`. Maximum 50 characters |
+| `attempt_hologram` | integer | Hologram attempt. Integer greater than or equal to 0. If omitted, it stays empty |
+| `url_response` | string | Webhook URL for this verification only. If sent, it overrides the contract `webhook_url` for this verification |
 
 #### 📁 REQUIRED files
 
@@ -179,8 +182,10 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/newIdentity' \
 ### Common errors
 
 **400 - Invalid fields:**
-- `"Falta el 'user_id'"` - Missing required field
-- `"El user_id no debe contener caracteres especiales"` - Use only letters, numbers, `-`, and `_`
+- `"Falta el 'contract_id'"` / `"Falta el 'file_type'"` / `"Falta el 'country'"` - Missing required field
+- `"user_id invalido"` - The submitted `user_id` is not valid
+- `"customer_id invalido"` - Use only letters, numbers, `-`, and `_`, maximum 50 characters
+- `"attempt_hologram invalido"` - Must be an integer greater than or equal to 0
 - `"Debe enviar el estado si selecciona US"` - Missing `state` field for country=US
 - `"El file_type no es válido"` - Use: national-id, passport, driving-license, proof-of-residency
 

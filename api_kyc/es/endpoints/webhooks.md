@@ -4,6 +4,8 @@ Manual para configurar la URL de webhook y opciones adicionales (headers y pará
 
 Cuando una verificación se completa, el sistema envía un `POST` a la URL configurada. La configuración opcional se guarda en la columna `webhook_config` (JSONB) del contrato.
 
+Si en `POST /newIdentity` se envía `url_response`, esa URL se usa para esa verificación y reemplaza la `webhook_url` del contrato.
+
 Los webhooks permiten recibir notificaciones automáticas al completar una verificación, sin necesidad de polling constante.
 
 > **Importante:** El webhook es una **notificación**. Después de recibirlo, **debes consultar** [GET /identity](verification-results.md) para obtener los datos completos de la verificación.
@@ -155,6 +157,8 @@ Consulta la configuración de webhook de un contrato propio.
 
 **Grant type:** `verification:get`
 
+Solicite el token en **POST** [`/auth`](auth.md) con `"grant_type": "verification:get"` antes de llamar a este endpoint.
+
 ### Headers requeridos
 
 ```http
@@ -189,6 +193,8 @@ curl -s -X GET "https://api.svi.becomedigital.net/api/v1/contract/100/webhook" \
 
 ### Errores
 
+Los errores de esta ruta usan la clave `error`.
+
 | HTTP | Causa |
 |------|-------|
 | 401 | Token ausente o inválido |
@@ -202,6 +208,8 @@ curl -s -X GET "https://api.svi.becomedigital.net/api/v1/contract/100/webhook" \
 Actualiza la URL y/o la configuración opcional del webhook.
 
 **Grant type:** `verification:update`
+
+Solicite el token en **POST** [`/auth`](auth.md) con `"grant_type": "verification:update"` antes de llamar a este endpoint.
 
 **Body:** al menos uno de `webhook_url` o `webhook_config` es requerido.
 
@@ -278,12 +286,15 @@ Elimina toda la config opcional (headers y params). La `webhook_url` no se modif
 
 ### Errores
 
+Los errores de esta ruta usan la clave `error`.
+
 | HTTP | Causa |
 |------|-------|
 | 400 | Falta `webhook_url` y `webhook_config`, URL no permitida, o `webhook_config` inválido |
 | 401 | Token ausente o inválido |
 | 403 | Sin grant type o sin acceso al contrato |
 | 404 | Contrato no existe o no pertenece a la compañía |
+| 422 | Body o `webhook_config` con forma inválida |
 
 ---
 

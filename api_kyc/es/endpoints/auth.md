@@ -49,21 +49,9 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/auth' \
 }
 ```
 
-#### ⚠️ **200 - Credenciales inactivas**
-```json
-{
-  "msg": "credential inactive"
-}
-```
-
 ### Manejo de errores
 
 #### **400 - Bad Request**
-
-**Solicitud no es JSON:**
-```json
-{ "msg": "Missing JSON in request" }
-```
 
 **Falta client_id:**
 ```json
@@ -75,9 +63,19 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/auth' \
 { "msg": "Missing client_secret parameter" }
 ```
 
-**grant_type inválido:**
+**grant_type vacío:**
 ```json
-{ "msg": "Invalid grant_type" }
+{ "msg": "grant_type must be a non-empty string" }
+```
+
+**Formato de grant_type inválido:**
+```json
+{ "msg": "Invalid grant_type format: '<grant_type>'" }
+```
+
+**grant_type no reconocido:**
+```json
+{ "msg": "Unknown grant_type: '<grant_type>'" }
 ```
 
 #### **401 - Unauthorized**
@@ -87,22 +85,44 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/auth' \
 { "msg": "Invalid login details" }
 ```
 
+#### **403 - Forbidden**
+
+**Credenciales inactivas:**
+```json
+{ "msg": "credential inactive" }
+```
+
+**grant_type no permitido para el cliente:**
+```json
+{ "msg": "grant_type not allowed for this client" }
+```
+
 #### **404 - Not Found**
 
 **Empresa no encontrada:**
 ```json
-{ "error": "Not Found" }
+{ "msg": "Company not found" }
+```
+
+#### **429 - Too Many Requests**
+
+**Cuenta bloqueada por intentos fallidos:**
+```json
+{
+  "error": "Cuenta temporalmente bloqueada",
+  "message": "Demasiados intentos fallidos. Intenta nuevamente más tarde"
+}
 ```
 
 ### Proceso de validación
 
 La API sigue este flujo de validación:
 
-1. **Validación de formato JSON** → Error 400 si la solicitud no es JSON válido
-2. **Validación de parámetros** → Error 400 si faltan `client_id`, `client_secret` o `grant_type`
-3. **Validación de grant_type** → Error 400 si el `grant_type` no es reconocido
-4. **Validación de cliente** → Error 401 si el client_id no existe
-5. **Validación de estado activo** → Respuesta 200 si las credenciales están inactivas
+1. **Validación de parámetros** → Error 400 si faltan `client_id` o `client_secret`
+2. **Validación de grant_type** → Error 400 si el `grant_type` está vacío, tiene formato inválido o no es reconocido. En la integración KYC el `grant_type` es obligatorio
+3. **Validación de cliente** → Error 401 si el client_id no existe
+4. **Validación de estado activo** → Error 403 si las credenciales están inactivas
+5. **Validación de permiso** → Error 403 si el `grant_type` no está habilitado para el cliente
 6. **Validación de empresa** → Error 404 si la empresa no existe
 7. **Validación de contraseña** → Error 401 si el client_secret es incorrecto
 8. **Autenticación exitosa** → Respuesta 200 con token JWT acotado al `grant_type` solicitado

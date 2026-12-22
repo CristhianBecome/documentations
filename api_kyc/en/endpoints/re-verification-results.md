@@ -21,7 +21,7 @@ API → [Find result] → Returns validation data
 
 **Required grant type:** `reverification:create`
 
-Request the token with **POST** [`/auth`](auth.md) using `"grant_type": "reverification:create"` before calling this endpoint.
+Request the token with **POST** [`/auth`](auth.md) using `"grant_type": "reverification:create"` before calling this endpoint. This lookup POST uses the same create grant.
 
 > **Sandbox:** Fixed `executionId` values: `5e24688f-6c7b-48ba-a144-86bb3b9667fc-TEST-1`, `5e24688f-6c7b-48ba-a144-86bb3b9667fc-TEST-2`, `5e24688f-6c7b-48ba-a144-86bb3b9667fc-TEST-3` (same as **POST** `/matches`). `contract_id` can be any value. Scenarios and flow in [Sandbox Environment](../sandbox.md). **Direct API only** — the SDK does not use this test mode.
 

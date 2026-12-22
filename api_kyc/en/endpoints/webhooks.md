@@ -4,6 +4,8 @@ Guide to configure the webhook URL and additional options (headers and parameter
 
 When a verification completes, the system sends a `POST` to the configured URL. Optional configuration is stored in the contract’s `webhook_config` (JSONB) column.
 
+If `POST /newIdentity` includes `url_response`, that URL is used for that verification and overrides the contract `webhook_url`.
+
 Webhooks let you receive automatic notifications when a verification completes, without constant polling.
 
 > **Important:** The webhook is a **notification**. After receiving it, **you must call** [GET /identity](verification-results.md) to get the full verification data.
@@ -155,6 +157,8 @@ Look up the webhook configuration for one of your contracts.
 
 **Grant type:** `verification:get`
 
+Request the token with **POST** [`/auth`](auth.md) using `"grant_type": "verification:get"` before calling this endpoint.
+
 ### Required headers
 
 ```http
@@ -189,6 +193,8 @@ curl -s -X GET "https://api.svi.becomedigital.net/api/v1/contract/100/webhook" \
 
 ### Errors
 
+Errors on this route use the `error` key.
+
 | HTTP | Cause |
 |------|-------|
 | 401 | Missing or invalid token |
@@ -202,6 +208,8 @@ curl -s -X GET "https://api.svi.becomedigital.net/api/v1/contract/100/webhook" \
 Update the webhook URL and/or optional configuration.
 
 **Grant type:** `verification:update`
+
+Request the token with **POST** [`/auth`](auth.md) using `"grant_type": "verification:update"` before calling this endpoint.
 
 **Body:** at least one of `webhook_url` or `webhook_config` is required.
 
@@ -278,12 +286,15 @@ Removes all optional config (headers and params). `webhook_url` is not modified 
 
 ### Errors
 
+Errors on this route use the `error` key.
+
 | HTTP | Cause |
 |------|-------|
 | 400 | Missing `webhook_url` and `webhook_config`, URL not allowed, or invalid `webhook_config` |
 | 401 | Missing or invalid token |
 | 403 | Missing grant type or no access to the contract |
 | 404 | Contract does not exist or does not belong to the company |
+| 422 | Body or `webhook_config` has an invalid shape |
 
 ---
 
