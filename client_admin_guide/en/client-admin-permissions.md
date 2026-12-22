@@ -44,9 +44,16 @@ The detail shows the basic information, the verification flags and the media fil
 
 ## Fraud prevention
 
-**Fraud prevention** shows the registered documents. **Add document** is at the top right. The **Show inactive** switch is next to the company, and **Edit** is in the **Actions** column.
+**Fraud prevention** shows the registered documents. **Add document** is at the top right. The **Show inactive** switch is next to the company. In the **Actions** column, **Edit** changes a record and **Deactivate** removes it from the list of active records.
 
-![Fraud prevention screen, with Add document, Show inactive and Edit](./assets/fraud-prevention.png)
+![Fraud prevention screen, with Add document, Show inactive, Edit and Deactivate](./assets/fraud-prevention.png)
+
+To deactivate a record:
+
+1. In the **Actions** column, click **Deactivate** next to the record.
+2. In the **Deactivate document** window, click **Deactivate** to confirm, or **Cancel** to keep it active.
+
+The deactivated record no longer appears in the list. To see it, turn on **Show inactive**.
 
 | Permission | What it allows |
 |---|---|
@@ -55,6 +62,7 @@ The detail shows the basic information, the verification flags and the media fil
 | `fraud_prevention.show_inactive` | Show inactive records. |
 | `fraud_prevention.create` | Add a record. |
 | `fraud_prevention.update` | Edit a record. |
+| `fraud_prevention.deactivate` | Deactivate a record. |
 
 ## Analytics
 

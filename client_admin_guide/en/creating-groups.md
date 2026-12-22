@@ -31,7 +31,7 @@ To choose permissions:
 
 1. In the **Modules** column, click the module you want to review. For example, **Verifications**.
 2. Check the box of each permission you want to include. To include every permission in the module, check **Select all**.
-3. To find a specific permission, type its name in **Find a permission…**.
+3. To find a specific permission, type its name or part of its description in **Find a permission…**. A sentence under each permission explains what it allows.
 4. Turn on **Selected only** to review only the permissions you have already selected.
 
 The checkbox next to each module in the **Modules** column also selects or clears all of its permissions.

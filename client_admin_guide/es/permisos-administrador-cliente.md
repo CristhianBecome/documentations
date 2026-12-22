@@ -44,9 +44,16 @@ En **Revalidaciones** ves las personas de tu empresa que vuelven a verificarse y
 
 ## Prevención de fraude
 
-En **Prevención de fraude** ves los documentos registrados. Arriba a la derecha está **Agregar documento**. Junto al nombre de la empresa está el interruptor **Mostrar inactivos**, y en la columna **Acciones** está **Editar**.
+En **Prevención de fraude** ves los documentos registrados. Arriba a la derecha está **Agregar documento**. Junto al nombre de la empresa está el interruptor **Mostrar inactivos**. En la columna **Acciones**, **Editar** cambia un registro y **Desactivar** lo quita de la lista de registros activos.
 
-![Pantalla de Prevención de fraude, con Agregar documento, Mostrar inactivos y Editar](./assets/fraud-prevention.png)
+![Pantalla de Prevención de fraude, con Agregar documento, Mostrar inactivos, Editar y Desactivar](./assets/fraud-prevention.png)
+
+Para desactivar un registro:
+
+1. En la columna **Acciones**, pulsa **Desactivar** junto al registro.
+2. En la ventana **Desactivar documento**, pulsa **Desactivar** para confirmar, o **Cancelar** para conservarlo activo.
+
+El registro desactivado deja de aparecer en el listado. Para verlo, activa **Mostrar inactivos**.
 
 | Permiso | Qué permite |
 |---|---|
@@ -55,6 +62,7 @@ En **Prevención de fraude** ves los documentos registrados. Arriba a la derecha
 | `fraud_prevention.show_inactive` | Mostrar los registros inactivos. |
 | `fraud_prevention.create` | Agregar un registro. |
 | `fraud_prevention.update` | Editar un registro. |
+| `fraud_prevention.deactivate` | Desactivar un registro. |
 
 ## Analítica
 

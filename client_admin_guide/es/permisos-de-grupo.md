@@ -36,7 +36,7 @@ La columna **Necesita** indica el permiso del que depende cada uno. Al marcar un
 
 ## Prevención de fraude
 
-![Prevención de fraude, con Agregar documento, Mostrar inactivos y Editar](./assets/fraud-prevention.png)
+![Prevención de fraude, con Agregar documento, Mostrar inactivos, Editar y Desactivar](./assets/fraud-prevention.png)
 
 | Permiso | Qué permite | Necesita |
 |---|---|---|
@@ -45,6 +45,11 @@ La columna **Necesita** indica el permiso del que depende cada uno. Al marcar un
 | `fraud_prevention.show_inactive` | Mostrar también los registros inactivos con el interruptor **Mostrar inactivos**. | `fraud_prevention.list` |
 | `fraud_prevention.create` | Agregar un registro con **Agregar documento**. | `fraud_prevention.list` |
 | `fraud_prevention.update` | Editar un registro con **Editar**. | `fraud_prevention.list` |
+| `fraud_prevention.deactivate` | Desactivar un registro con **Desactivar**, en la columna **Acciones**. | `fraud_prevention.list` |
+
+En el grupo, estos permisos están en el módulo **Prevención de fraude**.
+
+![Módulo Prevención de fraude de un grupo, con el permiso deactivate](./assets/group-module-fraud.png)
 
 ## Analítica
 

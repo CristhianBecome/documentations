@@ -31,7 +31,7 @@ Para elegir permisos:
 
 1. En la columna **Módulos**, haz clic en el módulo que quieres revisar. Por ejemplo, **Validaciones**.
 2. Marca la casilla de cada permiso que quieres incluir. Para incluir todos los permisos del módulo, marca **Seleccionar todos**.
-3. Para encontrar un permiso concreto, escribe su nombre en **Buscar un permiso…**.
+3. Para encontrar un permiso concreto, escribe su nombre o parte de su descripción en **Buscar un permiso…**. Debajo de cada permiso aparece una frase que explica qué permite.
 4. Activa **Solo seleccionados** para revisar únicamente los permisos que ya marcaste.
 
 La casilla junto a cada módulo en la columna **Módulos** también marca o desmarca todos sus permisos.

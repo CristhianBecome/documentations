@@ -36,7 +36,7 @@ The **Requires** column shows the permission each one depends on. When you selec
 
 ## Fraud prevention
 
-![Fraud prevention, with Add document, Show inactive and Edit](./assets/fraud-prevention.png)
+![Fraud prevention, with Add document, Show inactive, Edit and Deactivate](./assets/fraud-prevention.png)
 
 | Permission | What it allows | Requires |
 |---|---|---|
@@ -45,6 +45,11 @@ The **Requires** column shows the permission each one depends on. When you selec
 | `fraud_prevention.show_inactive` | Also show inactive records with the **Show inactive** switch. | `fraud_prevention.list` |
 | `fraud_prevention.create` | Add a record with **Add document**. | `fraud_prevention.list` |
 | `fraud_prevention.update` | Edit a record with **Edit**. | `fraud_prevention.list` |
+| `fraud_prevention.deactivate` | Deactivate a record with **Deactivate**, in the **Actions** column. | `fraud_prevention.list` |
+
+In the group, these permissions are in the **Fraud prevention** module.
+
+![Fraud prevention module of a group, with the deactivate permission](./assets/group-module-fraud.png)
 
 ## Analytics
 
