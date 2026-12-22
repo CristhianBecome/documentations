@@ -168,7 +168,7 @@ Set `primaryText` to a color that reads over both ends. The fields are listed in
 
 ## Stepper and close control
 
-- `components.stepper.variant`: `default` (one segment per step; the current one at full color, completed ones lighter), `progress` (bar with a label), `dots` (one dot per step, the current one stretched), or `numbered` (a numbered circle per step, joined by lines; on a narrow card it shows the steps around the current one).
+- `components.stepper.variant`: `segments` (the default; one segment per step; the current one at full color, completed ones lighter), `progress` (bar with a label), `dots` (one dot per step, the current one stretched), or `numbered` (a numbered circle per step, joined by lines; on a narrow card it shows the steps around the current one).
 - `components.stepper.position`: `bottom` (default) keeps the indicator in the footer. `top-below` puts it in a row of its own right under the logo and close row, `top-above` in a row of its own over it. `top`, the earlier name of `top-below`, still works. The logo and the close control always share their row, and the stepper never moves with the logo position or the close variant. On top, the numbered circles are drawn one size smaller than `stepper.size`, so they do not compete with the step title.
 - `components.stepper.width`: `compact` (default) keeps each variant at its own width. `full` spans the row: the segments or the progress bar fill it. `numbered` already spans its row.
 - `components.stepper.alignment`: `left`, `center` (default) or `right`, in whichever row the stepper sits. With `full`, it places the dots and the progress label.
@@ -178,15 +178,15 @@ The close control appears only in `overlay` mode, and not on the success screen 
 
 ## Appearance
 
-`theming.appearance` selects a visual language for the whole flow. Omit it, or set `default`, and the SDK looks as it does today.
+`theming.appearance` selects a visual language for the whole flow. Omit it, or set `classic`, and the SDK looks as it does today.
 
 | Value | What changes |
 |-------|----------------|
-| `default` | Current radii, shadows, and borders |
+| `classic` | Current radii, shadows, and borders (the default) |
 | `flat` | Soft corners, no elevation. Separation comes from borders |
 | `material` | Medium corners, raised cards and filled buttons, sunken fields |
 
-A preset is the baseline. These fields can still be set on their own, including together with `default`:
+A preset is the baseline. These fields can still be set on their own, including together with `classic`:
 
 | Field | Supported values | What follows it |
 |-------|------------------|-----------------|
@@ -200,14 +200,14 @@ A preset is the baseline. These fields can still be set on their own, including 
 | `borders.width` | 0–4px | Controls and dialogs |
 | `borders.style` | `solid`, `dashed`, `dotted` | Controls and dialogs |
 
-Colors, density, font, card size, and text stay independent of the preset. The preset also sets the field label: on the border for `default`, above the field for `flat`, and floating for `material`. `components.input.labelStyle` or `components.input.size` replaces the preset when you set it.
+Colors, density, font, card size, and text stay independent of the preset. The preset also sets the field label: on the border for `classic`, above the field for `flat`, and floating for `material`. `components.input.labelStyle` or `components.input.size` replaces the preset when you set it.
 
 Resolution order, from lowest to highest:
 
 1. Shipped values.
 2. The selected preset, for radius, shadow, border, and the field label and size.
 3. A field you set in that same configuration.
-4. Later `setConfig()` calls replace only the explicit fields they send. Changing `appearance`, including selecting `default`, preserves earlier explicit values from the contract and the host. The new preset supplies only fields that have never been overridden. Updating an open SDK and reopening it use the same precedence. To reset a customized field, send its desired value explicitly.
+4. Later `setConfig()` calls replace only the explicit fields they send. Changing `appearance`, including selecting `classic`, preserves earlier explicit values from the contract and the host. The new preset supplies only fields that have never been overridden. Updating an open SDK and reopening it use the same precedence. To reset a customized field, send its desired value explicitly.
 
 `appearance: "material"` with `shadows.card: "none"` keeps the material corners and dialog elevation, and removes the card and button shadow. `appearance: "default"` with `radius.card: "xs"` changes the card corner and leaves the rest of the current UI in place.
 
@@ -246,7 +246,7 @@ sdk.setConfig({
 
 `branding.logo.url` shows your logo at the top of the card, at `branding.logo.position` and `branding.logo.size`. `logo.size` is the height of that slot: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px, `xl` 56px. The width follows the image, up to 3.25 times the height, and the header keeps the mark clear of the close control. A square mark stays the same size it had before. A wide mark uses the full height, so it is no longer squeezed into a short strip.
 
-`branding.logo.scale` (default `1`) enlarges the artwork inside that same slot, from `1` to `1.4`. Use it when the file itself has an empty margin: the drawing grows and that margin is what leaves the slot. The proportions stay the same. A value outside `1`–`1.4` is drawn at the nearest end. `1` leaves the file as it is.
+`branding.logo.scale` (default `1`) zooms the artwork inside that same slot, from `0.5` to `1.5`. The slot keeps its size, so the layout does not move. Above `1`, use it when the file has an empty margin: the drawing grows and that margin is what leaves the slot; a file drawn to its edges is cut at the slot. Below `1`, the drawing shrinks toward the center of the slot. The proportions stay the same. A value outside `0.5`–`1.5` is drawn at the nearest end. `1` leaves the file as it is.
 
 A transparent `logo.background` does not inset the artwork. A color fills the slot and adds padding around the image.
 
@@ -261,6 +261,8 @@ The logo corner is `branding.logo.radius` (shipped `lg`, 16px) and its elevation
 | `captureIntro` | The illustration on the document preparation screen | The default illustration |
 | `livenessIntro` | The illustration on the selfie preparation screen | The default illustration |
 | `statusSuccess` | The Completed icon on the final success screen, only when `ui.showStatusIcons` is `true` | The default icon |
+| `statusError` | The icon on error screens (capture, selfie, and result), only when `ui.showStatusIcons` is `true` | The default icon |
+| `statusLoading` | The loading indicator on waiting screens, only when `ui.showStatusIcons` is `true` | The default indicator |
 | `closeConfirmation` | Above the title of the close confirmation | No image |
 
 ```javascript
@@ -268,7 +270,8 @@ sdk.setConfig({
   branding: {
     illustrations: {
       captureIntro: { url: 'https://cdn.example.com/brand/document.svg', position: 'left' },
-      statusSuccess: { url: 'https://cdn.example.com/brand/success.svg' },
+      statusSuccess: { url: 'https://cdn.example.com/brand/success.svg', scale: 1.2 },
+      statusError: { url: 'https://cdn.example.com/brand/error.svg' },
     },
   },
 });
@@ -276,7 +279,9 @@ sdk.setConfig({
 
 `captureIntro` and `livenessIntro` also take `position`: `left`, `center` (default), or `right`. It places the illustration, yours or the default one, horizontally in the screen or over the title (`ui.headerIcon.<step>` `default` or `above`). It is independent of `ui.presentation.contentAlignment`: the text keeps its own alignment. With `inline` the illustration sits in the title's line, so it follows the title and `position` has no effect.
 
-Each image is drawn as an image file, so it keeps its own colors: the theme colors do not recolor it. It fits inside the space of the graphic it replaces and keeps its proportions. The Completed image takes the place of the whole default icon, circle included, so use a file that is complete on its own. The images are decorative; the screen text describes the step. If a file cannot be loaded, the place shows what it shows with an empty URL. Host the files wherever you like; any URL the browser can load as an image works. Keep them light: a large file delays the screen it is on.
+Every place also takes `scale` (default `1`, from `0.5` to `1.5`, like `logo.scale`). It zooms the image inside the space it is given, never that space, so the screen layout stays the same. Above `1`, a file drawn to its edges is cut at the edge of that space.
+
+Each image is drawn as an image file, so it keeps its own colors: the theme colors do not recolor it. It fits inside the space of the graphic it replaces and keeps its proportions. The Completed, error, and loading images take the place of the whole default icon, circle included, so use a file that is complete on its own. A loading image is drawn still: animate it inside the file if you want motion. With `ui.showStatusIcons` set to `false` no status icon shows, whatever the URL. The images are decorative; the screen text describes the step. If a file cannot be loaded, the place shows what it shows with an empty URL. Host the files wherever you like. The URL must be `https://` or `http://`, a relative path, a `blob:` URL, or a `data:image/` URL; any other address is ignored and the place shows what it shows with an empty URL. The same rule applies to `logo.url`, where an ignored address shows no logo. Keep them light: a large file delays the screen it is on.
 
 ## Content alignment
 
@@ -331,13 +336,13 @@ sdk.setConfig({
 
 ## Intro headers
 
-`ui.headerIcon` sets, screen by screen, where the welcome, document and selfie screens put their icon or illustration. Each screen accepts only the placements designed for it, and `default` keeps the screen as it is today:
+`ui.headerIcon` sets, screen by screen, where the welcome, document and selfie screens put their icon or illustration. Each screen accepts only the placements designed for it. The defaults, `none` on the welcome screen and `content` on the others, keep each screen as it is today:
 
 | Key | Values | What the value does |
 |-----|--------|---------------------|
-| `headerIcon.intro` | `default`, `inline` | `inline`: an icon in a circle of the primary color before the header, with `intro.header.reminder` as a small line over `intro.header.description`, and a divider in `theming.colors.*.iconAccent` under them. `intro.title` and `intro.journey.lead` follow under the divider |
-| `headerIcon.capture` | `default`, `above`, `inline` | `above`: the document illustration (yours from `branding.illustrations.captureIntro`, or the default one) over the title, at the file's own size up to 96px. `inline`: your illustration at icon size before the title text, or a small document icon in the title's color when the URL is empty |
-| `headerIcon.liveness` | `default`, `above`, `inline` | The same for the selfie screen, with `branding.illustrations.livenessIntro` and a face icon. Where `above` and `default` place the illustration horizontally is `branding.illustrations.<place>.position` |
+| `headerIcon.intro` | `none`, `inline` | `inline`: an icon in a circle of the primary color before the header, with `intro.header.reminder` as a small line over `intro.header.description`, and a divider in `theming.colors.*.iconAccent` under them. `intro.title` and `intro.journey.lead` follow under the divider |
+| `headerIcon.capture` | `content`, `above`, `inline` | `content`: the illustration in the screen, above the tips. `above`: the document illustration (yours from `branding.illustrations.captureIntro`, or the default one) over the title, at the file's own size up to 96px. `inline`: your illustration at icon size before the title text, or a small document icon in the title's color when the URL is empty |
+| `headerIcon.liveness` | `content`, `above`, `inline` | The same for the selfie screen, with `branding.illustrations.livenessIntro` and a face icon. Where `above` and `content` place the illustration horizontally is `branding.illustrations.<place>.position` |
 
 On the welcome screen with `inline`, an empty `intro.title` leaves only the lead under the divider, because the header already shows `intro.header.description`. `ui.hideIntroHeader` removes the header and the lead, never `intro.title`. On the document and selfie screens the graphic is placed by `branding.illustrations.<place>.position`, and the narrated guide never shows it. With `inline`, your illustration is drawn at icon size, or the SDK's own icon when the URL is empty. The texts are the same keys whatever the placement.
 
@@ -360,7 +365,16 @@ sdk.setConfig({
 
 ## Tip lists
 
-`ui.lists.variant` (default `default`) sets how every list of tips is drawn: the document and selfie preparation tips, the tips while the SDK waits, and the advice on rejection and error screens. `default` keeps each list's own look (numbered rows with their descriptions on the document and selfie intros, a dot elsewhere), `ordered` numbers the tips, and `unordered` draws bullets. Lists of steps, such as the camera permission steps and what happens next, stay numbered. The tip texts stay the same. The bullets and numbers use `theming.colors.*.iconAccent`, which matches `text` until you set it.
+`ui.lists.variant` sets how every list of tips is drawn: the welcome, document and selfie preparation tips, the photo review checklists, the tips while the SDK waits, and the advice on rejection and error screens.
+
+| Value | How the tips look |
+|-------|-------------------|
+| `ordered-styled` | Each tip leads with its number in a tinted tile |
+| `unordered-styled` | Each tip leads with a dot in the same tile |
+| `ordered-simple` | A conventional numbered list |
+| `unordered-simple` | A conventional bulleted list |
+
+Leave it unset and each list takes the look of its screen: `ordered-styled` on the welcome, preparation and review screens, `unordered-styled` on the loading, rejection and error screens. A value you set applies to every tip list. Every variant keeps the tip descriptions. Lists of steps, such as the camera permission steps and what happens next, stay numbered: only their style (tiles or plain) follows the variant. The tiles use `theming.colors.*.primary`; the simple markers use `theming.colors.*.iconAccent`, which matches `text` until you set it. `ordered` and `unordered`, the earlier names, are read as `ordered-simple` and `unordered-simple`.
 
 ```javascript
 sdk.setConfig({

@@ -255,7 +255,7 @@ Rules that apply to the attributes and to the hosted page parameters.
 
 ## `PublicConfig`
 
-The presentation configuration. Your contract's values come from the Dashboard; `setConfig()` overrides them on one page. Every field is optional in `setConfig()`. An invalid value resets the group it belongs to (for example all of `theming.radius`) to its defaults, and `become-kyc:warning` reports it.
+The presentation configuration. Your contract's values come from the Dashboard; `setConfig()` overrides them on one page. Every field is optional in `setConfig()`. An invalid value falls back on its own: that field takes the SDK default, the rest of its group is kept, and `become-kyc:warning` reports it. Earlier values are still read: `default` for `appearance`, `stepper.variant`, `errorBox.variant`, `lists.variant` and `headerIcon.*` means the SDK default, and `lists.variant` `ordered` and `unordered` mean `ordered-simple` and `unordered-simple`.
 
 ```typescript
 interface PublicConfig {
@@ -273,7 +273,7 @@ The guide for these options, with examples and resolution order, is [customizati
 
 | Field | Values | Default |
 |-------|--------|---------|
-| `appearance` | `default`, `flat`, `material` | `default` |
+| `appearance` | `classic`, `flat`, `material` | `classic` |
 | `colors.light`, `colors.dark` | Palette objects, see below | SDK palettes |
 | `typography.fontFamily` | `Source Sans 3`, `Inter`, `Lora`, `JetBrains Mono` (see [customization.md](customization.md#font)) | `Source Sans 3` |
 | `typography.fontSizeBase` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 12–24px (`rem`/`em` as 16px; outside the range, the nearest edge) | 16px |
@@ -294,7 +294,7 @@ The guide for these options, with examples and resolution order, is [customizati
 
 | Group | Keys |
 |-------|------|
-| Brand | `primary` (also the main action button), `iconAccent` (accent strokes of the step illustrations, the welcome divider, and the bullets and numbers of the `ordered` and `unordered` tip lists) |
+| Brand | `primary` (also the main action button), `iconAccent` (accent strokes of the step illustrations, the welcome divider, and the bullets and numbers of the simple tip lists) |
 | Main action button | `primary`, `primaryHover`, `primaryActive`, `primaryText`, `primaryHoverText`, `primaryActiveText` |
 | Secondary action button | `secondary`, `secondaryHover`, `secondaryActive`, `secondaryText`, `secondaryHoverText`, `secondaryActiveText` |
 | Text action button | `tertiary`, `tertiaryHover`, `tertiaryActive`, `tertiaryText`, `tertiaryHoverText`, `tertiaryActiveText` |
@@ -331,12 +331,12 @@ Colors are hex values, color names, or functions such as `rgb()`, `hsl()`, `oklc
 | `input.size` | `sm`, `md`, `lg` | `md` |
 | `stepper.show` | `boolean` | `true` |
 | `stepper.size` | `sm`, `md`, `lg` | `md` |
-| `stepper.variant` | `default`, `progress`, `dots`, `numbered` | `default` |
+| `stepper.variant` | `segments`, `progress`, `dots`, `numbered` | `segments` |
 | `stepper.position` | `bottom` (footer), `top-below` (a row under the logo and close row), `top-above` (a row over it). A saved `top` reads as `top-below` | `bottom` |
 | `stepper.width` | `compact`, `full`. `full` spans its row | `compact` |
 | `stepper.alignment` | `left`, `center`, `right`. Where the stepper sits in its row | `center` |
 | `closeButton.variant` | `close`, `back` | `close` |
-| `errorBox.variant` | `default`, `alert`, `danger` | `default` |
+| `errorBox.variant` | `plain`, `alert`, `danger` | `plain` |
 
 ### `branding`
 
@@ -348,16 +348,19 @@ Colors are hex values, color names, or functions such as `rgb()`, `hsl()`, `oklc
 | `logo.position` | `top-left`, `top-center`, `top-right` | `top-center` |
 | `logo.background` | CSS color | `transparent` |
 | `logo.opacity` | `0`–`1` | `1` |
-| `logo.scale` | `1`–`1.4`. Enlarges the artwork inside the slot. Values outside that range are drawn at the nearest end | `1` |
+| `logo.scale` | `0.5`–`1.5`. Zooms the artwork inside the slot; the slot keeps its size. Values outside that range are drawn at the nearest end | `1` |
 | `logo.shadow` | `none`, `xs`, `sm`, `md`, `lg` | `none` |
 | `logo.radius` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | `lg` |
 | `illustrations.captureIntro.url` | Image URL. Replaces the illustration on the document preparation screen. Empty keeps the default illustration | `''` |
 | `illustrations.livenessIntro.url` | Image URL. Replaces the illustration on the selfie preparation screen. Empty keeps the default illustration | `''` |
 | `illustrations.captureIntro.position`, `illustrations.livenessIntro.position` | `left`, `center`, `right`. Horizontal place of the preparation illustration in the screen or over the title, independent of `ui.presentation.contentAlignment`. No effect with `ui.headerIcon.<step>: 'inline'` | `center` |
 | `illustrations.statusSuccess.url` | Image URL. Replaces the Completed icon on the final success screen. Shown only when `ui.showStatusIcons` is `true` | `''` |
+| `illustrations.statusError.url` | Image URL. Replaces the icon on error screens. Shown only when `ui.showStatusIcons` is `true` | `''` |
+| `illustrations.statusLoading.url` | Image URL. Replaces the loading indicator on waiting screens. Shown only when `ui.showStatusIcons` is `true` | `''` |
 | `illustrations.closeConfirmation.url` | Image URL. Shown above the title of the close confirmation. Empty shows no image | `''` |
+| `illustrations.<place>.scale` | `0.5`–`1.5`, every place. Zooms the image inside its space; the space keeps its size. Values outside that range are drawn at the nearest end | `1` |
 
-See [Illustrations](customization.md#illustrations).
+Image URLs, including `logo.url`, must be `http(s)://`, a relative path, `blob:`, or `data:image/`; any other address is ignored. See [Illustrations](customization.md#illustrations).
 
 ### `texts`
 
@@ -377,10 +380,10 @@ Texts by locale, then by namespace: `texts.<locale>.<namespace>.<key>`. The name
 | `showGuides` | `boolean`. Narrate the document and selfie intros, with a mute control. `false` keeps the same screens, silent and without the control | `true` |
 | `showNextSteps` | `boolean`. Show the "what happens next" steps on the result success screen | `true` |
 | `showErrorTips` | `boolean`. Show the advice card on error screens: interrupted capture, rejected document photo or selfie, failed submission. Camera permission steps always show | `true` |
-| `lists.variant` | `default`, `ordered`, `unordered`. How every list of tips is drawn (lists of steps stay numbered) | `default` |
-| `headerIcon.intro` | `default`, `inline`. `inline` puts an icon before the welcome header, over a divider. See [Intro headers](customization.md#intro-headers) | `default` |
-| `headerIcon.capture` | `default`, `above`, `inline`. Where the document screen puts its illustration: `above` the title, or `inline` at icon size before the title text (the document icon when no URL is set) | `default` |
-| `headerIcon.liveness` | `default`, `above`, `inline`. The same for the selfie screen | `default` |
+| `lists.variant` | `ordered-styled`, `unordered-styled`, `ordered-simple`, `unordered-simple`. How every list of tips is drawn (lists of steps stay numbered). See [Lists](customization.md#tip-lists) | Unset: numbered tiles on intro and review screens, bulleted tiles on loading and error screens |
+| `headerIcon.intro` | `none`, `inline`. `inline` puts an icon before the welcome header, over a divider. See [Intro headers](customization.md#intro-headers) | `none` |
+| `headerIcon.capture` | `content`, `above`, `inline`. Where the document screen puts its illustration: in the screen (`content`), `above` the title, or `inline` at icon size before the title text (the document icon when no URL is set) | `content` |
+| `headerIcon.liveness` | `content`, `above`, `inline`. The same for the selfie screen | `content` |
 | `atdpVariant` | `inline`, `modal`. How the data treatment terms are shown. See [Data treatment terms](customization.md#data-treatment-terms) | `inline` |
 | `presentation.contentAlignment` | `left`, `center`, `justify`. How every screen and dialog aligns its content. See [Content alignment](customization.md#content-alignment) | `center` |
 | `presentation.contentVerticalAlignment` | `top`, `center`, `bottom`. Where a screen's content sits in the space above its buttons, which stay at the bottom: at the top, in the middle, or on the buttons. The step title above the content does not move. The document and selfie introductions already center their content | `top` |
