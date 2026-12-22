@@ -758,7 +758,7 @@ def wait_for_result(user_id, token, max_attempts=12):
 
 ## Next steps
 
+* [Configure webhooks →](webhooks.md)
 * [Re-verification (authentication) →](re-verification.md)
 * [Re-verification results →](re-verification-results.md)
-* [Configure webhooks →](webhooks.md)
 * [Create new verification →](verification-add.md)

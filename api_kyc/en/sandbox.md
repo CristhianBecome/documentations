@@ -30,11 +30,11 @@ The full definition of each route is in the links in the **Route** column.
 | **POST** | [`/auth`](endpoints/auth.md) | `https://api.svi.becomedigital.net/api/v1/auth` |
 | **POST** | [`/newIdentity`](endpoints/verification-add.md) | `https://api.svi.becomedigital.net/api/v1/newIdentity` |
 | **GET** | [`/identity/<user_id>`](endpoints/verification-results.md) | `https://api.svi.becomedigital.net/api/v1/identity/<user_id>` |
+| **GET** | [`/contract/<contract_id>/webhook`](endpoints/webhooks.md) | `https://api.svi.becomedigital.net/api/v1/contract/<contract_id>/webhook` |
+| **PUT** | [`/contract/<contract_id>/webhook`](endpoints/webhooks.md) | `https://api.svi.becomedigital.net/api/v1/contract/<contract_id>/webhook` |
 | **GET** | [`/identity/<user_id>/revalidations`](endpoints/verification-results.md#get-identityuser_idrevalidations) | `https://api.svi.becomedigital.net/api/v1/identity/<user_id>/revalidations` |
 | **POST** | [`/matches`](endpoints/re-verification.md) | `https://api.svi.becomedigital.net/api/v1/matches` |
 | **POST** | [`/matches/check`](endpoints/re-verification-results.md) | `https://api.svi.becomedigital.net/api/v1/matches/check` |
-| **GET** | [`/contract/<contract_id>/webhook`](endpoints/webhooks.md) | `https://api.svi.becomedigital.net/api/v1/contract/<contract_id>/webhook` |
-| **PUT** | [`/contract/<contract_id>/webhook`](endpoints/webhooks.md) | `https://api.svi.becomedigital.net/api/v1/contract/<contract_id>/webhook` |
 
 Authenticate with **POST** [`/auth`](endpoints/auth.md) using **sandbox** credentials when testing `-TEST-*` scenarios. Do not mix production credentials with test flows. Access flow: [Authentication](authentication.md).
 

@@ -10,11 +10,11 @@ La API de Verificación KYC de Become Digital proporciona los siguientes grupos 
 
 - **POST** `/newIdentity` - Crear nueva verificación de identidad (`grant_type`: `verification:create`)
 - **GET** `/identity/<user_id>` - Consultar resultado de verificación por user_id (`grant_type`: `verification:get`)
+- **GET** `/contract/<contract_id>/webhook` - Consultar configuración de webhook (`grant_type`: `verification:get`)
+- **PUT** `/contract/<contract_id>/webhook` - Actualizar URL y configuración de webhook (`grant_type`: `verification:update`)
 - **GET** `/identity/<user_id>/revalidations` - Listar re-verificaciones de una identidad (`grant_type`: `verification:get`)
 - **POST** `/matches` - Re-verificación mediante cotejo facial (`grant_type`: `reverification:create`)
 - **POST** `/matches/check` - Consultar resultados de re-verificación (`grant_type`: `reverification:create`)
-- **GET** `/contract/<contract_id>/webhook` - Consultar configuración de webhook (`grant_type`: `verification:get`)
-- **PUT** `/contract/<contract_id>/webhook` - Actualizar URL y configuración de webhook (`grant_type`: `verification:update`)
 
 ## URL base
 
@@ -63,8 +63,8 @@ Authorization: Bearer <tu_jwt_token>
 ### Verificación KYC
 - [Crear verificación](verification-add.md)
 - [Consultar resultado individual](verification-results.md)
+- [Webhooks - Configuración por contrato](webhooks.md)
 - [Listar re-verificaciones de una identidad](verification-results.md#get-identityuser_idrevalidations)
 - [Re-verificación (autenticación)](re-verification.md)
 - [Resultados de re-verificación](re-verification-results.md)
-- [Webhooks - Configuración por contrato](webhooks.md)
 
