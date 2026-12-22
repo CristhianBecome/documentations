@@ -18,3 +18,4 @@ What each person sees in the dashboard depends on their permissions. If a user i
 | **Customization** is missing tabs or the **Save** button | Each section's permission is required, and `customization.save` is required to save. |
 | The **Download** button in a validation's detail is disabled | The validation has no files available to download. |
 | The reasons related to the document do not appear | That information is shown when it is available for the company and the user has `verifications.view_document_reasons`. |
+| The GPS location, IP location, OCR validation, sociodemographic information, watch list or revalidations do not appear | That information depends on the contract with Become. If the contract does not include it, it does not appear even if the user has the corresponding permission. |

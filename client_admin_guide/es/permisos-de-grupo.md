@@ -25,6 +25,25 @@ La columna **Necesita** indica el permiso del que depende cada uno. Al marcar un
 | `verifications.view_watchlist` | Ver el resumen y las coincidencias en listas restrictivas. | `verifications.detail` |
 | `verifications.view_timeline` | Ver la línea de tiempo del proceso de verificación. | `verifications.detail` |
 
+### Información que depende del contrato con Become
+
+Hay permisos que puedes asignar desde un grupo cuya información depende del contrato con Become. Aunque el grupo incluya el permiso, esa información no aparece si el contrato no la incluye.
+
+En la imagen, el nombre de cada permiso está en la zona de la pantalla donde se vería su información.
+
+![Detalle de una validación con el nombre de cada permiso en la zona donde se vería su información](./assets/verification-detail-permissions.png)
+
+| Permiso | Información que depende del contrato con Become |
+|---|---|
+| `verifications.view_document_reasons` | Motivos relacionados con el documento, en **Indicadores de verificación**. |
+| `verifications.view_gps` | **Ubicación GPS**. |
+| `verifications.view_ip` | **Ubicación IP**. |
+| `verifications.view_ocr` | **Validación OCR**. |
+| `verifications.view_ubica` | **Información socio-demográfica**. |
+| `verifications.view_watchlist` | **Lista de vigilancia**. |
+| `revalidations.view` | **Revalidaciones de identidad**, dentro del detalle de la validación. |
+| `revalidations.list` | Listado de la pantalla **Revalidaciones**. |
+
 ## Revalidaciones
 
 ![Listado de Revalidaciones](./assets/revalidations.png)

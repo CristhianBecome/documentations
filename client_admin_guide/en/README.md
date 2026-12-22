@@ -34,3 +34,5 @@ In the top bar, open **Administration** and choose **Company administration**. T
 In a group's permission list, each permission appears with its internal name, for example `verifications.detail`, and a sentence below it explains what it allows. The name starts with the module it belongs to: `verifications`, `revalidations`, `fraud_prevention`, `analytics`, `customization` or `client_admin`.
 
 This guide uses the same names so you can find them easily on the screen.
+
+In the images, each permission name is marked next to the area of the screen where it is used.

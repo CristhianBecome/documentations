@@ -14,6 +14,22 @@ Desde el detalle puede descargar la validación en PDF con el botón **Descargar
 
 ![Detalle de una validación visto por un usuario regular](./assets/user-verification-detail.png)
 
+Hay permisos cuya información depende del contrato con Become. Aunque el usuario regular tenga el permiso, esa información no aparece si el contrato no la incluye.
+
+En la imagen, el nombre de cada permiso está en la zona de la pantalla donde se vería su información.
+
+![Detalle de una validación visto por un usuario regular, con el nombre de cada permiso en la zona donde se vería su información](./assets/user-verification-detail-permissions.png)
+
+| Permiso | Información que depende del contrato con Become |
+|---|---|
+| `verifications.view_gps` | **Ubicación GPS**. |
+| `verifications.view_ip` | **Ubicación IP**. |
+| `verifications.view_ocr` | **Validación OCR**. |
+| `verifications.view_ubica` | **Información socio-demográfica**. |
+| `verifications.view_watchlist` | **Lista de vigilancia**. |
+| `revalidations.view` | **Revalidaciones de identidad**, dentro del detalle de la validación. |
+| `revalidations.list` | Listado de la pantalla **Revalidaciones**. |
+
 ## Revalidaciones
 
 El usuario regular también puede consultar el listado de revalidaciones de la empresa.

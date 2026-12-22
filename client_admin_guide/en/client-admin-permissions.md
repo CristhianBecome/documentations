@@ -31,6 +31,25 @@ The detail shows the basic information, the verification flags and the media fil
 | `verifications.view_watchlist` | View matches on restricted lists. |
 | `verifications.view_timeline` | View the process timeline. |
 
+### Information that depends on the contract with Become
+
+Some permissions show information that depends on the contract with Become. Even if you have the permission, that information does not appear in the validation detail if the contract does not include it.
+
+In the image, each permission name is placed in the area of the screen where its information would appear.
+
+![Validation detail with each permission name in the area where its information would appear](./assets/verification-detail-permissions.png)
+
+| Permission | Information that depends on the contract with Become |
+|---|---|
+| `verifications.view_document_reasons` | Reasons related to the document, in **Verification Flags**. |
+| `verifications.view_gps` | **GPS Location**. |
+| `verifications.view_ip` | **IP Location**. |
+| `verifications.view_ocr` | **OCR Validation**. |
+| `verifications.view_ubica` | **Social Demographic Information**. |
+| `verifications.view_watchlist` | **Watch List**. |
+| `revalidations.view` | **Identity Revalidations**, inside the validation detail. |
+| `revalidations.list` | List on the **Revalidations** screen. |
+
 ## Revalidations
 
 **Revalidations** shows the people in your company who verify again and the result of each revalidation.

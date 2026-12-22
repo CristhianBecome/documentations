@@ -31,6 +31,25 @@ En el detalle encuentras la información básica, los indicadores de verificaci�
 | `verifications.view_watchlist` | Ver las coincidencias en listas restrictivas. |
 | `verifications.view_timeline` | Ver la línea de tiempo del proceso. |
 
+### Información que depende del contrato con Become
+
+Hay permisos cuya información depende del contrato con Become. Aunque tengas el permiso, esa información no aparece en el detalle de la validación si el contrato no la incluye.
+
+En la imagen, el nombre de cada permiso está en la zona de la pantalla donde se vería su información.
+
+![Detalle de una validación con el nombre de cada permiso en la zona donde se vería su información](./assets/verification-detail-permissions.png)
+
+| Permiso | Información que depende del contrato con Become |
+|---|---|
+| `verifications.view_document_reasons` | Motivos relacionados con el documento, en **Indicadores de verificación**. |
+| `verifications.view_gps` | **Ubicación GPS**. |
+| `verifications.view_ip` | **Ubicación IP**. |
+| `verifications.view_ocr` | **Validación OCR**. |
+| `verifications.view_ubica` | **Información socio-demográfica**. |
+| `verifications.view_watchlist` | **Lista de vigilancia**. |
+| `revalidations.view` | **Revalidaciones de identidad**, dentro del detalle de la validación. |
+| `revalidations.list` | Listado de la pantalla **Revalidaciones**. |
+
 ## Revalidaciones
 
 En **Revalidaciones** ves las personas de tu empresa que vuelven a verificarse y el resultado de cada revalidación.

@@ -14,6 +14,22 @@ From the detail, they can download the validation as a PDF with the **Download**
 
 ![Validation detail as seen by a regular user](./assets/user-verification-detail.png)
 
+Some permissions show information that depends on the contract with Become. Even if the regular user has the permission, that information does not appear if the contract does not include it.
+
+In the image, each permission name is placed in the area of the screen where its information would appear.
+
+![Validation detail as seen by a regular user, with each permission name in the area where its information would appear](./assets/user-verification-detail-permissions.png)
+
+| Permission | Information that depends on the contract with Become |
+|---|---|
+| `verifications.view_gps` | **GPS Location**. |
+| `verifications.view_ip` | **IP Location**. |
+| `verifications.view_ocr` | **OCR Validation**. |
+| `verifications.view_ubica` | **Social Demographic Information**. |
+| `verifications.view_watchlist` | **Watch List**. |
+| `revalidations.view` | **Identity Revalidations**, inside the validation detail. |
+| `revalidations.list` | List on the **Revalidations** screen. |
+
 ## Revalidations
 
 A regular user can also view the company's list of revalidations.

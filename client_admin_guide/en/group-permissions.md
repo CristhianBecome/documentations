@@ -25,6 +25,25 @@ The **Requires** column shows the permission each one depends on. When you selec
 | `verifications.view_watchlist` | View the summary and matches on restricted lists. | `verifications.detail` |
 | `verifications.view_timeline` | View the verification process timeline. | `verifications.detail` |
 
+### Information that depends on the contract with Become
+
+Some permissions you can assign from a group show information that depends on the contract with Become. Even if the group includes the permission, that information does not appear if the contract does not include it.
+
+In the image, each permission name is placed in the area of the screen where its information would appear.
+
+![Validation detail with each permission name in the area where its information would appear](./assets/verification-detail-permissions.png)
+
+| Permission | Information that depends on the contract with Become |
+|---|---|
+| `verifications.view_document_reasons` | Reasons related to the document, in **Verification Flags**. |
+| `verifications.view_gps` | **GPS Location**. |
+| `verifications.view_ip` | **IP Location**. |
+| `verifications.view_ocr` | **OCR Validation**. |
+| `verifications.view_ubica` | **Social Demographic Information**. |
+| `verifications.view_watchlist` | **Watch List**. |
+| `revalidations.view` | **Identity Revalidations**, inside the validation detail. |
+| `revalidations.list` | List on the **Revalidations** screen. |
+
 ## Revalidations
 
 ![Revalidations list](./assets/revalidations.png)

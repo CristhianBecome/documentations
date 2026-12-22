@@ -18,3 +18,4 @@ Lo que cada persona ve en el panel depende de sus permisos. Si a un usuario le f
 | En **Personalización** faltan pestañas o el botón **Guardar** | Se necesita el permiso de cada sección y `customization.save` para guardar. |
 | El botón **Descargar** del detalle de una validación está desactivado | La validación no tiene archivos disponibles para descargar. |
 | No aparecen los motivos relacionados con el documento | Esa información se muestra cuando está disponible para la empresa y el usuario tiene `verifications.view_document_reasons`. |
+| No aparece la ubicación GPS, la ubicación IP, la validación OCR, la información socio-demográfica, la lista de vigilancia o las revalidaciones | Esa información depende del contrato con Become. Si el contrato no la incluye, no aparece aunque el usuario tenga el permiso correspondiente. |

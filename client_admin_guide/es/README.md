@@ -34,3 +34,5 @@ Dentro de **Administración de la empresa** encuentras cuatro pestañas:
 En la lista de permisos de un grupo, cada permiso aparece con su nombre interno, por ejemplo `verifications.detail`, y debajo una frase que explica qué permite. El nombre empieza por el módulo al que pertenece: `verifications`, `revalidations`, `fraud_prevention`, `analytics`, `customization` o `client_admin`.
 
 En esta guía se usa ese mismo nombre para que puedas encontrarlo fácilmente en la pantalla.
+
+En las imágenes, el nombre de cada permiso aparece marcado junto a la zona de la pantalla donde se usa.
