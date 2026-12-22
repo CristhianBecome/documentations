@@ -1,0 +1,20 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+site:
+  title: "API CURP México — GovChecks"
+  structure:
+    - type: space
+      key: space-govcheck-mx-es
+      title: "Español"
+      path: es
+      default: true
+      content:
+        directory: ./es
+        language: es
+    - type: space
+      key: space-govcheck-mx-en
+      title: "English"
+      path: en
+      content:
+        directory: ./en
+        language: en

@@ -1,0 +1,20 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+site:
+  title: "API de Verificación KYC"
+  structure:
+    - type: space
+      key: space-api-kyc-es
+      title: "Español"
+      path: es
+      default: true
+      content:
+        directory: ./es
+        language: es
+    - type: space
+      key: space-api-kyc-en
+      title: "English"
+      path: en
+      content:
+        directory: ./en
+        language: en
