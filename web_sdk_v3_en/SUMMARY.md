@@ -1,11 +1,11 @@
 # Table of Contents
 
 * [Introduction](README.md) - Overview and product selection guide
-* [Integration Guide](integration-guide.md) - Complete integration path from credentials to results
+* [Integration Guide](integration-guide.md) - End-to-end workflow: credentials, SDK, webhook, and results
 * [Web SDK](web-sdk.md) - Primary integration: `<become-kyc-sdk>` custom element
-* [API Reference](api.md) - Complete API reference for `<become-kyc-sdk>`
-* [Customization](customization.md) - Theming, branding, texts, and UI configuration
 * [Become Button](button.md) - `<become-button>` wrapper
 * [Events](events.md) - Browser events for all embeddable products
-* [Hosted Web](hosted-web.md) - URL-based integration for WhatsApp, email, and direct links
+* [Customization](customization.md) - Theming, branding, texts, and UI configuration
+* [Hosted Web (URL integration)](hosted-web.md) - Link-based flow for WhatsApp, email, and direct links; no script installation
+* [API Reference](api.md) - Complete API reference for `<become-kyc-sdk>`, `<become-button>`, and the hosted page
 * [Troubleshooting](troubleshooting.md) - Common issues and solutions
