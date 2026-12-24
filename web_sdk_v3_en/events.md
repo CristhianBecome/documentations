@@ -244,9 +244,11 @@ Emitted when the person closes the result screen, after `result` or `ocr`, or cl
     userId?: string;
     contractId: string;
     data: unknown; // Verification response, or null after OCR and after a final error
+    executionMode: 'local' | 'qr';
   };
 }
 ```
+`executionMode` is where the flow ran. `local`: on this device, including after the person chose **Continuar en este dispositivo** on the QR screen. `qr`: on the phone that scanned the QR code. Ignoring it keeps the event as before.
 
 ---
 
@@ -277,6 +279,12 @@ Emitted for fatal or blocking errors. Dispatched as a separate `CustomEvent` (no
 - `CONTAINER_TOO_SMALL` — The element is smaller than the flow can be shown in. The event also carries `size`, `minimum` and `recommended`, each `{ width, height }` in pixels. It is emitted once each time the element becomes too small, and the flow resumes by itself when it is large enough. See [Layout](web-sdk.md#layout).
 - `401` — The verification submission was not authorized (HTTP 401). The API validates the access token at this stage, so an expired or invalid token is reported here. This does not by itself mean the end user typed a wrong credential. `data` is the response body when the transport provided one. See [Token validation and security](integration-guide.md#token-validation-and-security).
 - `RESULT_FAILED` — The flow ended on an error. Emitted when the person closes the final error screen, right before `userFinished`.
+- `QR_SESSION_INVALID` — The QR attempt service refused the access token. `status` 401: the request carried no valid Bearer token. `status` 403: the token is invalid, expired, or issued for another environment (check that `environment` matches the token). Not retried. See [QR verification](#qr-verification).
+- `QR_EXPIRED` — The QR code expired before the verification finished, or no longer exists (`status` 404).
+- `QR_FAILED` — The verification on the phone failed. `failureReason` is the reason the phone reported; `retryable` says whether a new attempt can succeed.
+- `QR_CANCELLED` — The QR attempt was cancelled.
+- `QR_STATUS_UNAVAILABLE` — The desktop could not confirm how the phone's verification ended, and the person chose to cancel. It does not mean the verification failed: retrieve the results with the API.
+- `QR_CREATE_FAILED` — The QR code could not be created. `retryable` is true when the service was unavailable.
 
 The end-user sentence is not this payload. `<become-kyc-sdk>` shows the catalog sentence (`errors.startup`). HTTP 401 and HTTP 403 use the authorization sentence. The status number and response body stay on this event. Override the sentence with `setConfig({ texts })` before the element starts.
 
@@ -294,6 +302,41 @@ Emitted for non-critical initialization warnings.
 
 ---
 
+## QR verification
+
+With `qr="desktop"` or `qr="handoff"`, `<become-kyc-sdk>` and `<become-button>` show a QR code. The person scans it and runs the verification on the phone. The computer does not take part: it waits and reports how the phone's verification ended.
+
+QR is available for `onboarding` only: its results reach you by webhook or the API, not through the phone's events. `reverification` and `ocr` deliver their result on events of the device that ran them, so with `qr` set they start on this device as usual, and `become-kyc:warning` says `qr` was ignored.
+
+Each code works once. The first phone that opens it uses it; a second scan, or a reload on the phone, shows that the code was already used.
+
+What the computer shows and emits:
+
+| Phone | Computer | Event |
+|-------|----------|-------|
+| Not opened yet | The code | – |
+| Opened, verifying | A waiting screen; the code is gone | – |
+| Finished | The result success screen, as after a local verification | `become-kyc:event` `result` (`become:result`), then, when the person presses the finish button (or `result.autoClose` closes it), `userFinished` with `executionMode: 'qr'` (`become:userFinishedSdk`). Then `redirect-url`, if set, and the element removes itself |
+| Failed | An end screen | `become-kyc:error` `QR_FAILED` |
+| Code expired | An end screen | `become-kyc:error` `QR_EXPIRED` |
+| Code cancelled | An end screen | `become-kyc:error` `QR_CANCELLED` |
+| Token refused | An end screen | `become-kyc:error` `QR_SESSION_INVALID` |
+
+Each outcome is emitted once. Closing an end screen emits `exitedSdk`.
+
+The completion is the same as after a local onboarding: `result` and `userFinished` carry the same fields, and their `data` is the `newIdentity` response (`code`, `message`, `url_resource`, `user_id`) for the identity the phone created or used. Only `executionMode` tells them apart. Then wait for the [webhook](integration-guide.md#webhook-notification) or [retrieve the transaction results](integration-guide.md#retrieve-the-transaction-results) with that `userId`.
+
+The computer checks the code every few seconds. When the service does not answer after several retries, the person sees **Volver a consultar** and **Cancelar**. Volver a consultar checks the same code again. Cancelar ends the code and emits the outcome it could confirm (`QR_CANCELLED`, `QR_FAILED`, or `userFinished` if the phone had finished), else `QR_STATUS_UNAVAILABLE`, then `exitedSdk`.
+
+With `qr="desktop"`, **Continuar en este dispositivo** is always offered. Choosing it checks the computer's camera first. Without a camera, or without permission, the person sees what to do, **Reintentar**, and **Volver al código QR**; the code stays valid meanwhile and the same code is shown again. Once a camera works, the code is cancelled so the phone can no longer use it, and the verification starts on the computer. A phone that already opened the code keeps it: the computer then shows the waiting screen instead.
+
+While a code is live, reloading or closing the page asks for confirmation, when the browser allows it. After a reload the same code is shown again while it can still be used, or a new one when it ended. Leaving cancels a code nobody opened yet, as far as the browser lets the request go out.
+
+**Limitations.** The computer and the phone do not talk to each other. Closing the computer's page, or its waiting screen giving up, does not stop a verification that already started on the phone; that verification can still finish and reach your webhook. How long a code stays valid is decided by the service, not by the SDK.
+
+The access token must be issued for the same `environment` as the element.
+
+`userId` is the onboarding's identity, including the one the backend created when you passed no `user-id`.
 ## Become Button events
 
 These events are emitted by the `<become-button>` element itself. They have different names and payloads from the KYC Web Component events.
@@ -343,6 +386,8 @@ The `result` payload of `<become-kyc-sdk>`. `data` is the response to the verifi
 {
   flow: 'onboarding' | 'reverification' | 'ocr';
   data: unknown;
+  userId?: string; // As on userFinished
+  executionMode: 'local' | 'qr'; // As on userFinished
 }
 ```
 
@@ -544,6 +589,7 @@ These outcomes describe how the SDK ended, not the transaction result. After any
 | **User cancelled** | `become-kyc:event` with `action: 'exitedSdk'` |
 | **ATDP declined** | `become-kyc:event` with `action: 'atdpDeclined'`, then `action: 'exitedSdk'` |
 | **Final error** | `become-kyc:error` with `code: 'RESULT_FAILED'` → `become-kyc:event` with `action: 'userFinished'` |
+| **QR verification** | `result` → `userFinished` when the phone finished, as above, or `become-kyc:error` with a `QR_*` code. See [QR verification](#qr-verification) |
 | **Startup failure** | `become-kyc:error` with `code: 'CONFIG_FETCH_FAILED'` (check `retryable`) |
 
 A declined ATDP also ends with `exitedSdk`, so check for `atdpDeclined` before treating `exitedSdk` as a cancellation. A final error also ends with `userFinished`, so check for `result` before treating `userFinished` as a submitted verification.

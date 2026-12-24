@@ -56,7 +56,7 @@ Configúralos como atributos HTML, o con `setAttribute()` antes o después de a�
 | `webhook-url` | | | Alternativa temporal al webhook configurado en el backend. No recomendado. Ver [Valores de runtime](#valores-de-runtime) |
 | `mode` | | `embed` | `embed`, `overlay`, `fullscreen`. `overlay` y `fullscreen` se pintan en su propia capa en la parte superior de la página, no donde está el tag. Ver [web-sdk.md](web-sdk.md) |
 | `theme-mode` | | `light` | `light`, `dark`, `system`. Un valor inválido usa `light` |
-| `qr` | | | `desktop` o `handoff`. Si se omite, o con cualquier otro valor, la verificación empieza en este dispositivo. `desktop` muestra un código QR en un computador, con un botón para continuar en este dispositivo; un teléfono empieza de inmediato. `handoff` muestra solo el código QR y no empieza la verificación aquí. Preview lo ignora. El código abre esta página alojada con los mismos parámetros, incluido el access token, y sin `qr`. En `embed` y `overlay` la pantalla muestra el mismo control de cierre que el flujo, en `desktop` y en `handoff`. Cerrarla emite `exitedSdk`. `fullscreen` no tiene control de cierre |
+| `qr` | | | `desktop` o `handoff`. Solo para `onboarding`: `reverification` y `ocr` lo ignoran, empiezan en este dispositivo y emiten un `become-kyc:warning`. Si se omite, o con cualquier otro valor, la verificación empieza en este dispositivo. `desktop` muestra un código QR en un computador, con un botón para continuar en este dispositivo; un teléfono empieza de inmediato. `handoff` muestra solo el código QR y no empieza la verificación aquí. Preview lo ignora. El código abre esta página alojada con los mismos parámetros, incluido el access token, sin `qr`, y con un intento de un solo uso: sirve en un celular, una vez. La verificación corre en el celular; este dispositivo espera y reporta el resultado (`userFinished` o un error `QR_*`, ver [Verificación por QR](events.md#verificación-por-qr)). En `embed` y `overlay` la pantalla muestra el mismo control de cierre que el flujo, en `desktop` y en `handoff`. Cerrarla emite `exitedSdk`. `fullscreen` no tiene control de cierre |
 | `loading-text` | | `Cargando...` | Texto bajo el spinner mientras carga la configuración |
 
 **Alias.** Cada atributo también se lee con su nombre camelCase: `contractId`, `accessToken`, `userId`, `customerId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`, `qr`. Los nombres de atributos HTML no distinguen mayúsculas, así que `themeMode` y `thememode` son el mismo atributo. Cuando el atributo kebab-case está presente, tiene precedencia.
@@ -421,7 +421,7 @@ Se despachan en el botón.
 | Evento | `detail` |
 |--------|----------|
 | `become:result` | `{ flow, userId, contractId, data }` |
-| `become:userFinishedSdk` | `{ flow, data }` |
+| `become:userFinishedSdk` | `{ flow, data, userId, executionMode }` |
 | `become:exitedSdk` | `{ data }` |
 | `become:errorSdk` | `{ code, message?, status?, retryable?, data?, flow? }` |
 

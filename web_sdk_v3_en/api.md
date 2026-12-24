@@ -56,7 +56,7 @@ Set these as HTML attributes, or with `setAttribute()` before or after the eleme
 | `webhook-url` | | | Temporary alternative to the webhook configured on the backend. Not recommended. See [Runtime values](#runtime-values) |
 | `mode` | | `embed` | `embed`, `overlay`, `fullscreen`. `overlay` and `fullscreen` paint on their own layer at the top of the page, not where the tag is placed. See [Display modes](web-sdk.md#display-modes) |
 | `theme-mode` | | `light` | `light`, `dark`, `system`. An invalid value uses `light` |
-| `qr` | | | `desktop` or `handoff`. Omitted, or any other value, the verification starts on this device. `desktop` shows a QR code on a computer, with a button to continue on this device; a phone starts immediately. `handoff` shows only the QR code and does not start the verification here. Preview ignores it. The code opens this hosted page with the same parameters, including the access token, and without `qr`. In `embed` and `overlay` the screen shows the same close control as the flow, for `desktop` and `handoff`. Closing it emits `exitedSdk`. `fullscreen` has no close control |
+| `qr` | | | `desktop` or `handoff`. Only for `onboarding`: `reverification` and `ocr` ignore it, start on this device, and emit a `become-kyc:warning`. Omitted, or any other value, the verification starts on this device. `desktop` shows a QR code on a computer, with a button to continue on this device; a phone starts immediately. `handoff` shows only the QR code and does not start the verification here. Preview ignores it. The code opens this hosted page with the same parameters, including the access token, without `qr`, and with a single-use attempt: it works on one phone, once. The verification runs on the phone; this device waits and reports the outcome (`userFinished` or a `QR_*` error, see [QR verification](events.md#qr-verification)). In `embed` and `overlay` the screen shows the same close control as the flow, for `desktop` and `handoff`. Closing it emits `exitedSdk`. `fullscreen` has no close control |
 | `loading-text` | | `Cargando...` | Text under the spinner while the configuration loads |
 
 **Aliases.** Each attribute is also read under its camelCase name: `contractId`, `accessToken`, `userId`, `customerId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`, `qr`. HTML attribute names are case-insensitive, so `themeMode` and `thememode` are the same attribute. When the kebab-case attribute is present, it wins.
@@ -421,7 +421,7 @@ Dispatched on the button.
 | Event | `detail` |
 |-------|----------|
 | `become:result` | `{ flow, userId, contractId, data }` |
-| `become:userFinishedSdk` | `{ flow, data }` |
+| `become:userFinishedSdk` | `{ flow, data, userId, executionMode }` |
 | `become:exitedSdk` | `{ data }` |
 | `become:errorSdk` | `{ code, message?, status?, retryable?, data?, flow? }` |
 
