@@ -1,11 +1,10 @@
 $schema: https://api.gitbook.com/gitbook-docs.yaml
-version: 1
 site:
-  title: "API Phone Trust"
+  title: API Phone Trust
   structure:
     - type: space
       key: space-telco-risk-es
-      title: "Español"
+      title: Español
       path: es
       default: true
       content:
@@ -13,7 +12,7 @@ site:
         language: es
     - type: space
       key: space-telco-risk-en
-      title: "English"
+      title: English
       path: en
       content:
         directory: ./en
