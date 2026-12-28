@@ -203,7 +203,7 @@ Solicite a Become dejar el contrato solo con los cuatro pilares telco:
 
 - `telco_risk_pilar_extra` en `null` o `[]`
 
-El body de uso vuelve al mínimo de [Score telco](telco-risk.md#solo-cuatro-pilares).
+El body de uso vuelve al mínimo de [Phone Trust](telco-risk.md#solo-cuatro-pilares).
 
 ## Predicados de `cruzado_telco`
 

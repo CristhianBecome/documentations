@@ -1,4 +1,4 @@
-# API Score telco
+# API Phone Trust
 
 **Documentación de la API Score telco.** Evalúa el riesgo de un número móvil colombiano y retorna el score, el nivel de riesgo y la acción recomendada.
 

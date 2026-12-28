@@ -1,7 +1,7 @@
 $schema: https://api.gitbook.com/gitbook-docs.yaml
 version: 1
 site:
-  title: "API Score telco"
+  title: "API Phone Trust"
   structure:
     - type: space
       key: space-telco-risk-es

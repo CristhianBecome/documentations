@@ -4,5 +4,5 @@
 * [Authentication](authentication.md)
 * [Endpoints](endpoints/README.md)
   * [JWT authentication](endpoints/auth.md)
-  * [Telco score — telcoRisk](endpoints/telco-risk.md)
+  * [Phone Trust](endpoints/telco-risk.md)
   * [Extra pillars](endpoints/pilares-extra.md)

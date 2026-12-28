@@ -203,7 +203,7 @@ Ask Become to leave the contract with only the four telco pillars:
 
 - `telco_risk_pilar_extra` set to `null` or `[]`
 
-The request body goes back to the minimum in [Telco score](telco-risk.md#four-pillars-only).
+The request body goes back to the minimum in [Phone Trust](telco-risk.md#four-pillars-only).
 
 ## `cruzado_telco` predicates
 

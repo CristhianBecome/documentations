@@ -1,4 +1,4 @@
-# Score telco — `telcoRisk`
+# Phone Trust
 
 `POST /api/v1/telcoRisk` evalúa el riesgo de un número móvil colombiano. Aplica cuatro pilares telco, cero o más pilares extra configurados en el contrato, y una política de tipo de línea (`politica_linea`) que puede sumar puntos por encima del techo del pilar 4.
 

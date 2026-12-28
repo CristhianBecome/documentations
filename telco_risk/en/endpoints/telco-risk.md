@@ -1,4 +1,4 @@
-# Telco score — `telcoRisk`
+# Phone Trust
 
 `POST /api/v1/telcoRisk` evaluates the risk of a Colombian mobile number. It applies four telco pillars, zero or more extra pillars configured on the contract, and a line-type policy (`politica_linea`) that can add points above the cap of pillar 4.
 
