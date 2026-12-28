@@ -28,7 +28,7 @@ Authorization: Bearer <your_jwt_token>
 
 ## Contract prerequisites
 
-Make sure the contract is contracted for the Score telco service and still has available quota. If the contract does not include the service or has no quota left, the API returns **403** and does not evaluate the number.
+Each query uses the contract's telco-risk quota and its saved configuration. If the contract does not include the service or has no quota left, the API returns **403** and does not evaluate the number.
 
 If the contract has a configured extra pillar, send the field Become gave you in the body. See [Extra pillars](pilares-extra.md).
 
@@ -145,19 +145,25 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/telcoRisk' \
           "pilar": "Recencia SIM Swap",
           "peso": 45,
           "puntos": 0,
-          "detalle": "Swap hace 598 días"
+          "detalle": "Swap hace 598 días",
+          "fecha": "2025-04-05"
         },
         {
           "pilar": "Frecuencia de portabilidad",
           "peso": 25,
           "puntos": 10,
-          "detalle": "2 portabilidades"
+          "detalle": "2 portabilidades",
+          "operador_actual": "Claro",
+          "operador_anterior": "Movistar"
         },
         {
           "pilar": "Recencia de portabilidad",
           "peso": 15,
           "puntos": 0,
-          "detalle": "Portación hace 1277 días"
+          "detalle": "Portación hace 1277 días",
+          "fecha": "2023-05-28",
+          "operador_actual": "Claro",
+          "operador_anterior": "Movistar"
         },
         {
           "pilar": "Patrones ocultos",
@@ -181,29 +187,31 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/telcoRisk' \
 
 | Field | Type | Meaning |
 |---|---|---|
-| `prefijo` | string | Normalized country prefix |
-| `numero_telefonico` | string | Full national number |
-| `score_puntos` | int 0–100 | Final score (pillars + extras + policy, capped) |
-| `nivel_riesgo` | string | `Bajo`, `Medio`, `Alto`, or `Crítico` |
-| `riesgo_identificado` | string | Labels joined with ` + `, or `Sin riesgo` |
-| `recencia_eventos_telco` | string | Recency and event text |
-| `accion_recomendada` | string | Band action, or the `politica_linea` action when it applies |
-| `linea_rechazada` | bool | `true` when the line-type policy rejects the number |
-| `politica_linea` | object | Always present. See [Line type policy](#line-type-policy) |
-| `desglose` | array | Pillars (weights sum to 100), extras, and the `Tipo de línea` block when the client must act. That block is not a fifth pillar: `peso` is `null` |
+| `prefijo` | string | Country prefix |
+| `numero_telefonico` | string | National number |
+| `score_puntos` | int 0–100 | Sum of what each factor contributed, plus line-type points when they apply |
+| `nivel_riesgo` | string | `Bajo`, `Medio`, `Alto`, or `Crítico`. It comes from the points and the levels saved on the contract |
+| `riesgo_identificado` | string | Factors that added points, joined with ` + `, or `Sin riesgo` |
+| `recencia_eventos_telco` | string | Age of SIM and operator changes. For example `1 portab.` or `Swap hace 598 días · 2 portab.` |
+| `accion_recomendada` | string | What to do at that level, using the text saved on the contract. If the line type has its own action, that text is returned |
+| `linea_rechazada` | bool | `true` for lines that are not accepted, such as VoIP, invalid numbers, fixed lines, or 01-800 numbering. The score is still returned |
+| `politica_linea` | object | Line type. Always present. See [Line type policy](#line-type-policy) |
+| `desglose` | array | One item per factor. Factor weights sum to 100. If the line type adds points, the array ends with a `Tipo de línea` block and its `peso` is `null` |
+
+Each `desglose` item has `pilar`, `peso`, `puntos`, and `detalle`. `peso` is the maximum that factor can add; `puntos` is what it added. `fecha`, `operador_actual`, and `operador_anterior` appear when the number had a SIM or operator change. If there was no SIM change, `detalle` can be `Sin SIM Swap` and `fecha` is omitted. `Patrones ocultos` always lists `Efecto Boomerang` and `SIM Swap silencioso`; when neither applies, `detalle` is `Sin patrones` and `disparo` is `false`.
 
 ### Risk bands
 
-The band is calculated from `score_puntos`.
+The level comes from `score_puntos` and the levels saved on the contract. Defaults:
 
-| Score | `nivel_riesgo` | Default band action |
+| Points up to | `nivel_riesgo` | Default action |
 |---|---|---|
-| 80 or more | Crítico | Bloqueo Transaccional -> Acercarse a oficina |
-| 50–79 | Alto | Bloqueo de Canal SMS + KYC Facial Biométrico |
-| 30–49 | Medio | Step-Up Authentication via App Token / Push |
-| Less than 30 | Bajo | Monitoreo Pasivo / Allow (Flujo Sin Fricción) |
+| 29 | Bajo | Monitoreo Pasivo / Allow (Flujo Sin Fricción) |
+| 49 | Medio | Step-Up Authentication via App Token / Push |
+| 79 | Alto | Bloqueo de Canal SMS + KYC Facial Biométrico |
+| 100 | Crítico | Bloqueo Transaccional -> Acercarse a oficina |
 
-If `politica_linea.atender` is `true` and the policy includes `accion`, that text replaces the band action. This happens, for example, with a fixed line or a rejection.
+The line type can raise the level. A rejected line stays at Crítico. `accion_recomendada` is the contract text for that level. If `politica_linea.accion` has text, that action is returned.
 
 ## Line type policy
 
@@ -221,7 +229,7 @@ If `politica_linea.atender` is `true` and the policy includes `accion`, that tex
 |---|---|---|
 | `code` | string | Resolved type code. If more than one matches, the most severe wins |
 | `description` | string | Resolved type description |
-| `modo` | string | `permitir`, `penalizar`, `forzar_nivel`, or `rechazar` |
+| `modo` | string | `permitir`, `penalizar`, or `rechazar` |
 | `puntos` | int | Points added to the score. `0` for `MOBILE` |
 | `nivel_minimo` | string | Minimum level |
 | `atender` | bool | There is a policy the client must consider |
@@ -232,7 +240,7 @@ If `politica_linea.atender` is `true` and the policy includes `accion`, that tex
 | MOBILE | 0 | Bajo | permitir | false |
 | PERSONAL | 5 | Bajo | penalizar | true |
 | PREPAID | 5 | Bajo | penalizar | true |
-| FIXED_LINE | 50 | Alto | forzar_nivel | true (`linea_rechazada` stays false) |
+| FIXED_LINE | 100 | Crítico | rechazar | true |
 | OTHER / UNKNOWN | 100 | Crítico | rechazar | true |
 | VOIP | 100 | Crítico | rechazar | true |
 | TOLL_FREE | 100 | Crítico | rechazar | true |
@@ -282,21 +290,21 @@ HTTP stays **200**: the evaluation already ran. The client must not send SMS or 
 
 ### Example 200 — FIXED_LINE
 
-It blocks the channel and is not a hard rejection: `linea_rechazada` stays `false`.
+The score is still returned. `linea_rechazada` is `true` and the level is Crítico.
 
 ```json
 {
-  "score_puntos": 50,
-  "nivel_riesgo": "Alto",
-  "linea_rechazada": false,
+  "score_puntos": 100,
+  "nivel_riesgo": "Crítico",
+  "linea_rechazada": true,
   "politica_linea": {
     "code": "1",
     "description": "FIXED_LINE",
-    "modo": "forzar_nivel",
-    "puntos": 50,
-    "nivel_minimo": "Alto",
+    "modo": "rechazar",
+    "puntos": 100,
+    "nivel_minimo": "Crítico",
     "atender": true,
-    "accion": "Bloquear por tipo de línea no permitida"
+    "accion": "Rechazar número de inmediato / Bloquear por tipo de línea no permitida"
   }
 }
 ```
@@ -363,8 +371,7 @@ The last message uses the field name required by the contract. `fecha_apertura_p
 |---|---|---|
 | Quota or contract | 403 | There is no evaluation. Fix the contract with Become |
 | Missing required field | 412 | There is no evaluation. Complete the body |
-| VOIP, INVALID, or 01-800 numbering | **200** and `linea_rechazada: true` | Reject the SMS/OTP channel |
-| FIXED_LINE | **200**, level Alto, and `atender: true` | Block because of line type. This is not `linea_rechazada` |
+| VoIP, fixed line, INVALID, or 01-800 numbering | **200** and `linea_rechazada: true` | Reject the channel. The score is still in the response |
 | Provider timeout | **200** and pillars at the maximum (Crítico) | A provider failure treated as maximum risk. A record is stored and quota increases |
 
 ## Quick guide

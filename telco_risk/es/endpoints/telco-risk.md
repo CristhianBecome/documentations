@@ -28,7 +28,7 @@ Authorization: Bearer <tu_jwt_token>
 
 ## Prerrequisitos del contrato
 
-Asegúrate de tener contratado el contrato con el servicio Score telco y con cupo disponible. Si el contrato no incluye el servicio o no tiene cupo, la API responde **403** y no evalúa el número.
+Cada consulta usa el cupo de riesgo telco del contrato y su configuración guardada. Si el contrato no incluye el servicio o no tiene cupo, la API responde **403** y no evalúa el número.
 
 Si el contrato tiene un pilar extra configurado, envía en el body el campo que Become te indicó. Ver [Pilares adicionales](pilares-extra.md).
 
@@ -145,19 +145,25 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/telcoRisk' \
           "pilar": "Recencia SIM Swap",
           "peso": 45,
           "puntos": 0,
-          "detalle": "Swap hace 598 días"
+          "detalle": "Swap hace 598 días",
+          "fecha": "2025-04-05"
         },
         {
           "pilar": "Frecuencia de portabilidad",
           "peso": 25,
           "puntos": 10,
-          "detalle": "2 portabilidades"
+          "detalle": "2 portabilidades",
+          "operador_actual": "Claro",
+          "operador_anterior": "Movistar"
         },
         {
           "pilar": "Recencia de portabilidad",
           "peso": 15,
           "puntos": 0,
-          "detalle": "Portación hace 1277 días"
+          "detalle": "Portación hace 1277 días",
+          "fecha": "2023-05-28",
+          "operador_actual": "Claro",
+          "operador_anterior": "Movistar"
         },
         {
           "pilar": "Patrones ocultos",
@@ -181,29 +187,31 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/telcoRisk' \
 
 | Campo | Tipo | Significado |
 |---|---|---|
-| `prefijo` | string | Prefijo país normalizado |
-| `numero_telefonico` | string | Número nacional completo |
-| `score_puntos` | int 0–100 | Score final (pilares + extras + política, capeado) |
-| `nivel_riesgo` | string | `Bajo`, `Medio`, `Alto` o `Crítico` |
-| `riesgo_identificado` | string | Etiquetas unidas con ` + `, o `Sin riesgo` |
-| `recencia_eventos_telco` | string | Texto de recencia y eventos |
-| `accion_recomendada` | string | Acción del tramo, o la de `politica_linea` cuando aplica |
-| `linea_rechazada` | bool | `true` si la política de tipo de línea rechaza |
-| `politica_linea` | object | Siempre presente. Ver [Política de tipo de línea](#politica-de-tipo-de-linea) |
-| `desglose` | array | Pilares (los pesos suman 100), extras y, si hay que actuar, el bloque `Tipo de línea`. Ese bloque no es un quinto pilar: `peso` va en `null` |
+| `prefijo` | string | Prefijo país |
+| `numero_telefonico` | string | Número nacional |
+| `score_puntos` | int 0–100 | Suma de lo que aportó cada factor y, si aplica, los puntos del tipo de línea |
+| `nivel_riesgo` | string | `Bajo`, `Medio`, `Alto` o `Crítico`. Sale de los puntos y de los niveles del contrato |
+| `riesgo_identificado` | string | Factores que sumaron puntos, unidos con ` + `, o `Sin riesgo` |
+| `recencia_eventos_telco` | string | Antigüedad de los cambios de SIM y de operador. Por ejemplo `1 portab.` o `Swap hace 598 días · 2 portab.` |
+| `accion_recomendada` | string | Qué hacer en ese nivel, con el texto guardado en el contrato. Si el tipo de línea tiene acción propia, se devuelve esa |
+| `linea_rechazada` | bool | `true` en líneas que no se aceptan, como VoIP, números inválidos, líneas fijas o numeración 01-800. La puntuación igual se devuelve |
+| `politica_linea` | object | Tipo de línea. Siempre presente. Ver [Política de tipo de línea](#politica-de-tipo-de-linea) |
+| `desglose` | array | Un ítem por factor. Los pesos de los factores suman 100. Si el tipo de línea suma puntos, cierra el arreglo con el bloque `Tipo de línea` y ahí `peso` es `null` |
+
+Cada ítem de `desglose` trae `pilar`, `peso`, `puntos` y `detalle`. `peso` es lo máximo que puede sumar ese factor; `puntos` es lo que sumó. `fecha`, `operador_actual` y `operador_anterior` aparecen cuando el número tuvo un cambio de SIM u operador. Si no hubo cambio de SIM, el detalle puede ser `Sin SIM Swap` y no viene `fecha`. `Patrones ocultos` siempre lista `Efecto Boomerang` y `SIM Swap silencioso`; si ninguno aplica, el detalle es `Sin patrones` y `disparo` queda en `false`.
 
 ### Tramos de nivel
 
-El tramo se calcula sobre `score_puntos`.
+El nivel sale de `score_puntos` y de los niveles guardados en el contrato. Por defecto:
 
-| Score | `nivel_riesgo` | Acción por defecto del tramo |
+| Puntos hasta | `nivel_riesgo` | Acción por defecto |
 |---|---|---|
-| 80 o más | Crítico | Bloqueo Transaccional -> Acercarse a oficina |
-| 50–79 | Alto | Bloqueo de Canal SMS + KYC Facial Biométrico |
-| 30–49 | Medio | Step-Up Authentication via App Token / Push |
-| Menos de 30 | Bajo | Monitoreo Pasivo / Allow (Flujo Sin Fricción) |
+| 29 | Bajo | Monitoreo Pasivo / Allow (Flujo Sin Fricción) |
+| 49 | Medio | Step-Up Authentication via App Token / Push |
+| 79 | Alto | Bloqueo de Canal SMS + KYC Facial Biométrico |
+| 100 | Crítico | Bloqueo Transaccional -> Acercarse a oficina |
 
-Si `politica_linea.atender` es `true` y la política trae `accion`, ese texto reemplaza la acción del tramo. Ocurre, por ejemplo, con línea fija o con rechazo.
+El tipo de línea puede subir el nivel. Una línea rechazada queda en Crítico. `accion_recomendada` es el texto del nivel en el contrato. Si `politica_linea.accion` tiene texto, se devuelve esa acción.
 
 ## Política de tipo de línea
 
@@ -221,7 +229,7 @@ Si `politica_linea.atender` es `true` y la política trae `accion`, ese texto re
 |---|---|---|
 | `code` | string | Código del tipo resuelto. Si hay más de un match, gana el más severo |
 | `description` | string | Descripción del tipo resuelto |
-| `modo` | string | `permitir`, `penalizar`, `forzar_nivel` o `rechazar` |
+| `modo` | string | `permitir`, `penalizar` o `rechazar` |
 | `puntos` | int | Puntos que suma al score. `0` en `MOBILE` |
 | `nivel_minimo` | string | Piso de nivel |
 | `atender` | bool | Hay una política que el cliente debe considerar |
@@ -232,7 +240,7 @@ Si `politica_linea.atender` es `true` y la política trae `accion`, ese texto re
 | MOBILE | 0 | Bajo | permitir | false |
 | PERSONAL | 5 | Bajo | penalizar | true |
 | PREPAID | 5 | Bajo | penalizar | true |
-| FIXED_LINE | 50 | Alto | forzar_nivel | true (`linea_rechazada` sigue en false) |
+| FIXED_LINE | 100 | Crítico | rechazar | true |
 | OTHER / UNKNOWN | 100 | Crítico | rechazar | true |
 | VOIP | 100 | Crítico | rechazar | true |
 | TOLL_FREE | 100 | Crítico | rechazar | true |
@@ -282,21 +290,21 @@ El HTTP sigue siendo **200**: la evaluación ya se ejecutó. El cliente no debe 
 
 ### Ejemplo 200 — línea FIXED_LINE
 
-Bloquea el canal y no es un rechazo duro: `linea_rechazada` queda en `false`.
+La puntuación se devuelve igual. `linea_rechazada` queda en `true` y el nivel en Crítico.
 
 ```json
 {
-  "score_puntos": 50,
-  "nivel_riesgo": "Alto",
-  "linea_rechazada": false,
+  "score_puntos": 100,
+  "nivel_riesgo": "Crítico",
+  "linea_rechazada": true,
   "politica_linea": {
     "code": "1",
     "description": "FIXED_LINE",
-    "modo": "forzar_nivel",
-    "puntos": 50,
-    "nivel_minimo": "Alto",
+    "modo": "rechazar",
+    "puntos": 100,
+    "nivel_minimo": "Crítico",
     "atender": true,
-    "accion": "Bloquear por tipo de línea no permitida"
+    "accion": "Rechazar número de inmediato / Bloquear por tipo de línea no permitida"
   }
 }
 ```
@@ -361,8 +369,7 @@ El último mensaje usa el nombre del campo requerido por el contrato. `fecha_ape
 |---|---|---|
 | Cupo o contrato | 403 | No hay evaluación. Corrija el contrato con Become |
 | Campo requerido faltante | 412 | No hay evaluación. Complete el body |
-| VOIP, INVALID o numeración 01-800 | **200** y `linea_rechazada: true` | Rechace el canal SMS/OTP |
-| FIXED_LINE | **200**, nivel Alto y `atender: true` | Bloquee por tipo de línea. No es `linea_rechazada` |
+| VoIP, línea fija, INVALID o numeración 01-800 | **200** y `linea_rechazada: true` | Rechace el canal. La puntuación igual viene en la respuesta |
 | Timeout del proveedor | **200** y pilares al máximo (Crítico) | Fallo de proveedor tratado como riesgo máximo. Queda registro y sube el cupo |
 
 ## Guía rápida
