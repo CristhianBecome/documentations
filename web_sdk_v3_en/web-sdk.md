@@ -69,7 +69,7 @@ All options are described in [customization.md](customization.md).
 
 | Method | Description |
 |--------|-------------|
-| `setConfig(config)` | Overrides presentation values of your contract: `theming`, `components`, `branding`, `texts`, `ui`. Call it before or after the element is added. Calls accumulate: each one changes only the fields it sends. An invalid value resets its group to the defaults and emits `become-kyc:warning` |
+| `setConfig(config)` | Overrides presentation values of your contract: `theming`, `components`, `branding`, `texts`, `ui`. Call it before or after the element is added. Calls accumulate: each one changes only the fields it sends. An invalid value falls back to the SDK default for that field only and emits `become-kyc:warning` |
 | `getConfig()` | The resolved configuration in use. `null` until the element has started |
 | `getResolvedSteps()` | The steps of the active flow, in order. Empty until the element has started |
 

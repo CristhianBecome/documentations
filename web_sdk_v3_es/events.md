@@ -241,9 +241,11 @@ Se emite cuando la persona cierra la pantalla de resultado, tras `result` u `ocr
     userId?: string;
     contractId: string;
     data: unknown; // Respuesta de la verificación, o null tras OCR y tras un error final
+    executionMode: 'local' | 'qr';
   };
 }
 ```
+`executionMode` es dónde corrió el flujo. `local`: en este dispositivo, también cuando la persona eligió **Continuar en este dispositivo** en la pantalla del QR. `qr`: en el celular que escaneó el código QR. Si lo ignoras, el evento queda como antes.
 
 ---
 
@@ -293,6 +295,41 @@ Emitido para warnings de inicialización no críticos.
 
 ---
 
+## Verificación por QR
+
+Con `qr="desktop"` o `qr="handoff"`, `<become-kyc-sdk>` y `<become-button>` muestran un código QR. La persona lo escanea y hace la verificación en el celular. El computador no participa: espera y reporta cómo terminó la verificación del celular.
+
+QR solo está disponible para `onboarding`: sus resultados te llegan por webhook o la API, no por los eventos del celular. `reverification` y `ocr` entregan su resultado en eventos del dispositivo que los ejecutó, así que con `qr` empiezan en este dispositivo como siempre, y `become-kyc:warning` indica que `qr` se ignoró.
+
+Cada código sirve una vez. El primer celular que lo abre lo usa; un segundo escaneo, o recargar la página en el celular, muestra que el código ya se usó.
+
+Qué muestra y emite el computador:
+
+| Celular | Computador | Evento |
+|---------|------------|--------|
+| Aún no lo abre | El código | – |
+| Lo abrió, verificando | Una pantalla de espera; el código desaparece | – |
+| Terminó | La pantalla de éxito del resultado, como tras una verificación local | `become-kyc:event` `result` (`become:result`) y luego, cuando la persona presiona el botón de finalizar (o `result.autoClose` la cierra), `userFinished` con `executionMode: 'qr'` (`become:userFinishedSdk`). Luego `redirect-url`, si existe, y el elemento se retira |
+| Falló | Una pantalla final | `become-kyc:error` `QR_FAILED` |
+| El código venció | Una pantalla final | `become-kyc:error` `QR_EXPIRED` |
+| El código se canceló | Una pantalla final | `become-kyc:error` `QR_CANCELLED` |
+| Token rechazado | Una pantalla final | `become-kyc:error` `QR_SESSION_INVALID` |
+
+Cada resultado se emite una vez. Cerrar una pantalla final emite `exitedSdk`.
+
+El cierre es el mismo que tras un onboarding local: `result` y `userFinished` traen los mismos campos, y su `data` es la respuesta de `newIdentity` (`code`, `message`, `url_resource`, `user_id`) de la identidad que creó o usó el celular. Solo `executionMode` los distingue. Luego espera el [webhook](integration-guide.md#webhook-notification) o [consulta los resultados de la transacción](integration-guide.md#retrieve-the-transaction-results) con ese `userId`.
+
+El computador revisa el código cada pocos segundos. Si el servicio no responde tras varios reintentos, la persona ve **Volver a consultar** y **Cancelar**. Volver a consultar revisa el mismo código. Cancelar termina el código y emite el resultado que pudo confirmar (`QR_CANCELLED`, `QR_FAILED`, o `userFinished` si el celular ya había terminado); si no pudo confirmar ninguno, `QR_STATUS_UNAVAILABLE`. Luego `exitedSdk`.
+
+Con `qr="desktop"`, **Continuar en este dispositivo** siempre se ofrece. Al elegirlo se revisa primero la cámara del computador. Sin cámara, o sin permiso, la persona ve qué hacer, **Reintentar** y **Volver al código QR**; mientras tanto el código sigue válido y se vuelve a mostrar el mismo. Cuando una cámara funciona, el código se cancela para que el celular ya no pueda usarlo, y la verificación empieza en el computador. Si un celular ya abrió el código, lo conserva: el computador muestra entonces la pantalla de espera.
+
+Mientras un código está vigente, recargar o cerrar la página pide confirmación, cuando el navegador lo permite. Tras recargar se vuelve a mostrar el mismo código mientras siga sirviendo, o uno nuevo si terminó. Salir cancela un código que nadie abrió todavía, en la medida en que el navegador deje salir la petición.
+
+**Limitaciones.** El computador y el celular no se comunican entre sí. Cerrar la página del computador, o que su pantalla de espera se rinda, no detiene una verificación que ya empezó en el celular; esa verificación puede terminar y llegar a tu webhook. El servicio, no el SDK, decide cuánto tiempo es válido un código.
+
+El access token debe estar emitido para el mismo `environment` del elemento.
+
+`userId` es la identidad del onboarding, incluida la que creó el backend cuando no pasaste `user-id`.
 ## Eventos del Become Button
 
 Estos eventos los emite el propio elemento `<become-button>`. Tienen diferentes nombres y payloads de los eventos del KYC Web Component.
@@ -342,6 +379,8 @@ El payload de `result` de `<become-kyc-sdk>`. `data` es la respuesta al envío d
 {
   flow: 'onboarding' | 'reverification' | 'ocr';
   data: unknown;
+  userId?: string; // Igual que en userFinished
+  executionMode: 'local' | 'qr'; // Igual que en userFinished
 }
 ```
 

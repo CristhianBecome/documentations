@@ -69,7 +69,7 @@ Todas las opciones se describen en [customization.md](customization.md).
 
 | Método | Descripción |
 |--------|-------------|
-| `setConfig(config)` | Sobrescribe valores de presentación de tu contrato: `theming`, `components`, `branding`, `texts`, `ui`. Llámalo antes o después de añadir el elemento. Las llamadas se acumulan: cada una cambia solo los campos que envía. Un valor inválido restablece su grupo a los defaults y emite `become-kyc:warning` |
+| `setConfig(config)` | Sobrescribe valores de presentación de tu contrato: `theming`, `components`, `branding`, `texts`, `ui`. Llámalo antes o después de añadir el elemento. Las llamadas se acumulan: cada una cambia solo los campos que envía. Un valor inválido toma el valor por defecto del SDK solo en ese campo y emite `become-kyc:warning` |
 | `getConfig()` | La configuración resuelta en uso. `null` hasta que el elemento ha iniciado |
 | `getResolvedSteps()` | Los pasos del flujo activo, en orden. Vacío hasta que el elemento ha iniciado |
 

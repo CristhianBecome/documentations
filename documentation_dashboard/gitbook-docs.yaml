@@ -1,0 +1,19 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Documentación del panel
+  structure:
+    - type: space
+      key: space-dashboard-es
+      title: Español
+      path: es
+      default: true
+      content:
+        directory: ./es
+        language: es
+    - type: space
+      key: space-dashboard-en
+      title: English
+      path: en
+      content:
+        directory: ./en
+        language: en

@@ -168,7 +168,7 @@ Configura `primaryText` con un color que se lea en ambos extremos. Los campos es
 
 ## Stepper y control de cierre
 
-- `components.stepper.variant`: `default` (un segmento por paso; el actual con el color pleno y los completados más claros), `progress` (barra con etiqueta), `dots` (un punto por paso, el actual alargado) o `numbered` (un círculo numerado por paso, unidos por líneas; en una tarjeta angosta muestra los pasos alrededor del actual).
+- `components.stepper.variant`: `segments` (el valor por defecto; un segmento por paso; el actual con el color pleno y los completados más claros), `progress` (barra con etiqueta), `dots` (un punto por paso, el actual alargado) o `numbered` (un círculo numerado por paso, unidos por líneas; en una tarjeta angosta muestra los pasos alrededor del actual).
 - `components.stepper.position`: `bottom` (por defecto) deja el indicador en el pie. `top-below` lo pone en una fila propia justo debajo de la fila del logo y el cierre, `top-above` en una fila propia encima. `top`, el nombre anterior de `top-below`, sigue funcionando. El logo y el control de cierre siempre comparten su fila, y el stepper no se mueve con la posición del logo ni con la variante del cierre. Arriba, los círculos numerados se dibujan un tamaño más pequeños que `stepper.size`, para no competir con el título del paso.
 - `components.stepper.width`: `compact` (por defecto) mantiene el ancho propio de cada variante. `full` ocupa toda la fila: los segmentos o la barra de progreso la llenan. `numbered` ya ocupa su fila.
 - `components.stepper.alignment`: `left`, `center` (por defecto) o `right`, en la fila donde esté el stepper. Con `full`, ubica los puntos y la etiqueta de progreso.
@@ -178,15 +178,15 @@ El control de cierre aparece solo en modo `overlay`, y no en la pantalla de éxi
 
 ## Apariencia
 
-`theming.appearance` selecciona un lenguaje visual para todo el flujo. Omítelo, o pon `default`, y el SDK se ve como hoy.
+`theming.appearance` selecciona un lenguaje visual para todo el flujo. Omítelo, o pon `classic`, y el SDK se ve como hoy.
 
 | Valor | Qué cambia |
 |-------|------------|
-| `default` | Radios, sombras y bordes actuales |
+| `classic` | Radios, sombras y bordes actuales (el valor por defecto) |
 | `flat` | Esquinas suaves, sin elevación. La separación viene de bordes |
 | `material` | Esquinas medias, tarjetas y botones rellenos elevados, campos hundidos |
 
-Un preset es el baseline. Estos campos aún pueden establecerse por separado, incluyendo junto con `default`:
+Un preset es el baseline. Estos campos aún pueden establecerse por separado, incluyendo junto con `classic`:
 
 | Campo | Valores soportados | Qué sigue |
 |-------|-------------------|-----------|
@@ -200,14 +200,14 @@ Un preset es el baseline. Estos campos aún pueden establecerse por separado, in
 | `borders.width` | 0–4px | Controles y diálogos |
 | `borders.style` | `solid`, `dashed`, `dotted` | Controles y diálogos |
 
-Colores, density, fuente, tamaño de tarjeta y texto permanecen independientes del preset. El preset también establece la etiqueta del campo: en el borde para `default`, encima del campo para `flat`, y flotante para `material`. `components.input.labelStyle` o `components.input.size` reemplaza el preset cuando lo configuras.
+Colores, density, fuente, tamaño de tarjeta y texto permanecen independientes del preset. El preset también establece la etiqueta del campo: en el borde para `classic`, encima del campo para `flat`, y flotante para `material`. `components.input.labelStyle` o `components.input.size` reemplaza el preset cuando lo configuras.
 
 Orden de resolución, de menor a mayor prioridad:
 
 1. Valores de fábrica.
 2. El preset seleccionado, para radius, shadow, border, y la etiqueta y tamaño del campo.
 3. Un campo que configuras en esa misma configuración.
-4. Las llamadas posteriores a `setConfig()` reemplazan solo los campos explícitos que envían. Cambiar `appearance`, incluso a `default`, conserva los valores explícitos anteriores del contrato y del host. El nuevo preset aporta solo los campos que nunca se han sobrescrito. Actualizar un SDK abierto y volver a abrirlo siguen la misma precedencia. Para restablecer un campo personalizado, envía su valor explícitamente.
+4. Las llamadas posteriores a `setConfig()` reemplazan solo los campos explícitos que envían. Cambiar `appearance`, incluso a `classic`, conserva los valores explícitos anteriores del contrato y del host. El nuevo preset aporta solo los campos que nunca se han sobrescrito. Actualizar un SDK abierto y volver a abrirlo siguen la misma precedencia. Para restablecer un campo personalizado, envía su valor explícitamente.
 
 `appearance: "material"` con `shadows.card: "none"` mantiene las esquinas material y la elevación de diálogos, y elimina la sombra de tarjeta y botón. `appearance: "default"` con `radius.card: "xs"` cambia la esquina de la tarjeta y deja el resto de la UI actual en su lugar.
 
@@ -246,7 +246,7 @@ sdk.setConfig({
 
 `branding.logo.url` muestra tu logo en la parte superior de la tarjeta, en `branding.logo.position` y `branding.logo.size`. `logo.size` es la altura de ese recuadro: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px, `xl` 56px. El ancho sigue a la imagen, hasta 3.25 veces la altura, y la cabecera deja el logo libre del control de cierre. Una marca cuadrada conserva el tamaño de antes. Una marca ancha usa toda la altura, así que ya no queda reducida a una franja baja.
 
-`branding.logo.scale` (por defecto `1`) amplía el dibujo dentro de ese mismo recuadro, de `1` a `1.4`. Úsalo cuando el archivo trae un margen vacío: el dibujo crece y ese margen es lo que sale del recuadro. Las proporciones se mantienen. Un valor fuera de `1`–`1.4` se dibuja en el extremo más cercano. `1` deja el archivo como está.
+`branding.logo.scale` (por defecto `1`) cambia el tamaño del dibujo dentro de ese mismo recuadro, de `0.5` a `1.5`. El recuadro conserva su tamaño, así que el diseño no se mueve. Por encima de `1`, úsalo cuando el archivo trae un margen vacío: el dibujo crece y ese margen es lo que sale del recuadro; un archivo dibujado hasta sus bordes se recorta en el recuadro. Por debajo de `1`, el dibujo se reduce hacia el centro del recuadro. Las proporciones se mantienen. Un valor fuera de `0.5`–`1.5` se dibuja en el extremo más cercano. `1` deja el archivo como está.
 
 Un `logo.background` transparente no encoge el dibujo. Un color rellena el recuadro y añade padding alrededor de la imagen.
 
@@ -261,6 +261,8 @@ La esquina del logo es `branding.logo.radius` (de fábrica `lg`, 16px) y su elev
 | `captureIntro` | La ilustración de la pantalla de preparación del documento | La ilustración por defecto |
 | `livenessIntro` | La ilustración de la pantalla de preparación de la selfie | La ilustración por defecto |
 | `statusSuccess` | El ícono de Completado de la pantalla final de éxito, solo cuando `ui.showStatusIcons` es `true` | El ícono por defecto |
+| `statusError` | El ícono de las pantallas de error (captura, selfie y resultado), solo cuando `ui.showStatusIcons` es `true` | El ícono por defecto |
+| `statusLoading` | El indicador de carga de las pantallas de espera, solo cuando `ui.showStatusIcons` es `true` | El indicador por defecto |
 | `closeConfirmation` | Sobre el título de la confirmación de cierre | Ninguna imagen |
 
 ```javascript
@@ -268,7 +270,8 @@ sdk.setConfig({
   branding: {
     illustrations: {
       captureIntro: { url: 'https://cdn.example.com/brand/document.svg', position: 'left' },
-      statusSuccess: { url: 'https://cdn.example.com/brand/success.svg' },
+      statusSuccess: { url: 'https://cdn.example.com/brand/success.svg', scale: 1.2 },
+      statusError: { url: 'https://cdn.example.com/brand/error.svg' },
     },
   },
 });
@@ -276,7 +279,9 @@ sdk.setConfig({
 
 `captureIntro` y `livenessIntro` también aceptan `position`: `left`, `center` (por defecto) o `right`. Ubica la ilustración, la tuya o la de por defecto, horizontalmente en la pantalla o sobre el título (`ui.headerIcon.<step>` `default` o `above`). Es independiente de `ui.presentation.contentAlignment`: el texto mantiene su propia alineación. Con `inline` la ilustración va en la línea del título, así que sigue al título y `position` no tiene efecto.
 
-Cada imagen se dibuja como un archivo de imagen, así que conserva sus propios colores: los colores del tema no la recolorean. Se ajusta al espacio del gráfico que reemplaza y mantiene sus proporciones. La imagen de Completado ocupa el lugar de todo el ícono por defecto, círculo incluido, así que usa un archivo completo por sí mismo. Las imágenes son decorativas; el texto de la pantalla describe el paso. Si un archivo no se puede cargar, el lugar muestra lo mismo que con la URL vacía. Aloja los archivos donde prefieras; sirve cualquier URL que el navegador pueda cargar como imagen. Mantenlos livianos: un archivo grande retrasa la pantalla en la que está.
+Cada lugar también acepta `scale` (por defecto `1`, de `0.5` a `1.5`, como `logo.scale`). Cambia el tamaño de la imagen dentro del espacio que tiene, nunca ese espacio, así que el diseño de la pantalla no cambia. Por encima de `1`, un archivo dibujado hasta sus bordes se recorta en el borde de ese espacio.
+
+Cada imagen se dibuja como un archivo de imagen, así que conserva sus propios colores: los colores del tema no la recolorean. Se ajusta al espacio del gráfico que reemplaza y mantiene sus proporciones. Las imágenes de Completado, de error y de carga ocupan el lugar de todo el ícono por defecto, círculo incluido, así que usa un archivo completo por sí mismo. La imagen de carga se dibuja quieta: si quieres movimiento, anímala dentro del archivo. Con `ui.showStatusIcons` en `false` no se muestra ningún ícono de estado, sea cual sea la URL. Las imágenes son decorativas; el texto de la pantalla describe el paso. Si un archivo no se puede cargar, el lugar muestra lo mismo que con la URL vacía. Aloja los archivos donde prefieras. La URL debe ser `https://` o `http://`, una ruta relativa, una URL `blob:` o una URL `data:image/`; cualquier otra dirección se ignora y el lugar muestra lo mismo que con la URL vacía. La misma regla aplica a `logo.url`, donde una dirección ignorada no muestra logo. Mantenlos livianos: un archivo grande retrasa la pantalla en la que está.
 
 ## Alineación del contenido
 
@@ -331,13 +336,13 @@ sdk.setConfig({
 
 ## Encabezados de introducción
 
-`ui.headerIcon` define, pantalla por pantalla, dónde ponen su ícono o ilustración las pantallas de bienvenida, documento y selfie. Cada pantalla acepta solo las ubicaciones diseñadas para ella, y `default` deja la pantalla como es hoy:
+`ui.headerIcon` define, pantalla por pantalla, dónde ponen su ícono o ilustración las pantallas de bienvenida, documento y selfie. Cada pantalla acepta solo las ubicaciones diseñadas para ella. Los valores por defecto, `none` en la bienvenida y `content` en las demás, dejan cada pantalla como es hoy:
 
 | Clave | Valores | Qué hace el valor |
 |-------|---------|-------------------|
-| `headerIcon.intro` | `default`, `inline` | `inline`: un ícono en un círculo del color primario antes del encabezado, con `intro.header.reminder` como línea pequeña sobre `intro.header.description`, y debajo un divisor en `theming.colors.*.iconAccent`. Debajo del divisor siguen `intro.title` e `intro.journey.lead` |
-| `headerIcon.capture` | `default`, `above`, `inline` | `above`: la ilustración del documento (la tuya de `branding.illustrations.captureIntro` o la de por defecto) sobre el título, a su propio tamaño hasta 96px. `inline`: tu ilustración a tamaño de ícono antes del texto del título, o un ícono pequeño de documento en el color del título cuando la URL está vacía |
-| `headerIcon.liveness` | `default`, `above`, `inline` | Lo mismo para la pantalla de la selfie, con `branding.illustrations.livenessIntro` y un ícono de rostro. Dónde ubican `above` y `default` la ilustración horizontalmente es `branding.illustrations.<place>.position` |
+| `headerIcon.intro` | `none`, `inline` | `inline`: un ícono en un círculo del color primario antes del encabezado, con `intro.header.reminder` como línea pequeña sobre `intro.header.description`, y debajo un divisor en `theming.colors.*.iconAccent`. Debajo del divisor siguen `intro.title` e `intro.journey.lead` |
+| `headerIcon.capture` | `content`, `above`, `inline` | `content`: la ilustración en la pantalla, sobre los consejos. `above`: la ilustración del documento (la tuya de `branding.illustrations.captureIntro` o la de por defecto) sobre el título, a su propio tamaño hasta 96px. `inline`: tu ilustración a tamaño de ícono antes del texto del título, o un ícono pequeño de documento en el color del título cuando la URL está vacía |
+| `headerIcon.liveness` | `content`, `above`, `inline` | Lo mismo para la pantalla de la selfie, con `branding.illustrations.livenessIntro` y un ícono de rostro. Dónde ubican `above` y `content` la ilustración horizontalmente es `branding.illustrations.<place>.position` |
 
 En la bienvenida con `inline`, un `intro.title` vacío deja solo el lead debajo del divisor, porque el encabezado ya muestra `intro.header.description`. `ui.hideIntroHeader` quita el encabezado y el lead, nunca `intro.title`. En las pantallas de documento y selfie el gráfico lo ubica `branding.illustrations.<place>.position`, y la guía narrada nunca lo muestra. Con `inline`, tu ilustración se dibuja a tamaño de ícono, o el ícono propio del SDK cuando la URL está vacía. Los textos son las mismas claves en cualquier ubicación.
 
@@ -360,7 +365,16 @@ sdk.setConfig({
 
 ## Listas de consejos
 
-`ui.lists.variant` (por defecto `default`) define cómo se muestra cada lista de consejos: la preparación del documento y la selfie, los consejos mientras el SDK espera y los consejos de las pantallas de rechazo y error. `default` mantiene el aspecto propio de cada lista (filas numeradas con su descripción en las introducciones del documento y la selfie, un punto en las demás), `ordered` numera los consejos y `unordered` muestra viñetas. Las listas de pasos, como los pasos del permiso de cámara y lo que sigue, siguen numeradas. Los textos de los consejos no cambian. Las viñetas y los números usan `theming.colors.*.iconAccent`, que coincide con `text` hasta que lo configures.
+`ui.lists.variant` define cómo se muestra cada lista de consejos: la preparación de la bienvenida, el documento y la selfie, las listas de revisión de la foto, los consejos mientras el SDK espera y los consejos de las pantallas de rechazo y error.
+
+| Valor | Cómo se ven los consejos |
+|-------|--------------------------|
+| `ordered-styled` | Cada consejo empieza con su número en un recuadro de color suave |
+| `unordered-styled` | Cada consejo empieza con un punto en el mismo recuadro |
+| `ordered-simple` | Una lista numerada convencional |
+| `unordered-simple` | Una lista con viñetas convencional |
+
+Sin definirlo, cada lista toma el aspecto de su pantalla: `ordered-styled` en la bienvenida, la preparación y la revisión, `unordered-styled` en las pantallas de carga, rechazo y error. Un valor que definas se aplica a todas las listas de consejos. Todas las variantes conservan las descripciones de los consejos. Las listas de pasos, como los pasos del permiso de cámara y lo que sigue, siguen numeradas: solo su estilo (recuadros o simple) sigue la variante. Los recuadros usan `theming.colors.*.primary`; las marcas simples usan `theming.colors.*.iconAccent`, que coincide con `text` hasta que lo configures. `ordered` y `unordered`, los nombres anteriores, se leen como `ordered-simple` y `unordered-simple`.
 
 ```javascript
 sdk.setConfig({

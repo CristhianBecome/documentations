@@ -61,7 +61,7 @@ El enlace lleva el access token. Envíalo solo a la persona que se verifica. Par
 - La página alojada lee los query parameters y ejecuta el flujo de verificación en fullscreen. La tarjeta se mantiene dentro de la ventana del navegador.
 - El parámetro `mode` se **fuerza a `fullscreen`** independientemente de lo que se pase.
 - Si el startup falla, la página muestra un mensaje para el `locale` que pasaste. Un control de retry aparece solo cuando la falla puede reintentarse. La página no muestra el access token. Salir del flujo y una verificación completada no son fallas de startup. Tu aplicación no es notificada de esa falla en el navegador.
-- Cuando la API acepta la verificación y `redirectUrl` está configurado, la página alojada navega el navegador a esa URL. Si la página sigue abierta cuando la persona cierra la pantalla de resultado, navega a `redirectUrl` de nuevo.
+- Cuando la API acepta la verificación y `redirectUrl` está configurado, la página alojada navega el navegador a esa URL. Si la página sigue abierta cuando la persona cierra la pantalla de resultado, navega a `redirectUrl` de nuevo. Sin `redirectUrl`, la pantalla de éxito no tiene botón de finalizar: nada lo seguiría, así que queda como la última pantalla.
 - Cuando la persona cierra la pantalla de error final, el navegador también navega a `redirectUrl`. Una falla de startup o la persona saliendo del flujo no navega allí. Llegar a `redirectUrl` no significa que la verificación tuvo éxito.
 - La persona pasa por el mismo flujo de verificación que en el web component.
 - Lenguaje visual, colores, y densidad vienen de la configuración pública del contrato en el Dashboard, las mismas opciones que el web component. No son parámetros de URL. Ver [customization.md](customization.md).

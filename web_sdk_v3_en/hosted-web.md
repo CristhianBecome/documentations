@@ -61,7 +61,7 @@ The link carries the access token. Send it only to the person who verifies. For 
 - The hosted page reads the query parameters and runs the verification flow in fullscreen. The card stays within the browser window.
 - The `mode` parameter is **forced to `fullscreen`** regardless of what is passed.
 - If startup fails, the page shows a message for the `locale` you passed. A retry control appears only when the failure can be retried. The page does not show the access token. Leaving the flow and a completed verification are not startup failures. Your application is not notified of that failure in the browser.
-- When the API accepts the verification and `redirectUrl` is set, the hosted page navigates the browser to that URL. If the page is still open when the person closes the result screen, it navigates to `redirectUrl` again.
+- When the API accepts the verification and `redirectUrl` is set, the hosted page navigates the browser to that URL. If the page is still open when the person closes the result screen, it navigates to `redirectUrl` again. Without `redirectUrl`, the success screen has no finish button: nothing would follow it, so it stays as the last screen.
 - When the person closes the final error screen, the browser also navigates to `redirectUrl`. A startup failure or the person leaving the flow does not navigate there. Arriving at `redirectUrl` does not mean the verification succeeded.
 - The person goes through the same verification flow as in the web component.
 - Visual language, colors, and density come from the contract's public configuration in the Dashboard, the same options as the web component. They are not URL parameters. See [customization.md](customization.md).

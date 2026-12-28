@@ -56,7 +56,7 @@ Configúralos como atributos HTML, o con `setAttribute()` antes o después de a�
 | `webhook-url` | | | Alternativa temporal al webhook configurado en el backend. No recomendado. Ver [Valores de runtime](#valores-de-runtime) |
 | `mode` | | `embed` | `embed`, `overlay`, `fullscreen`. `overlay` y `fullscreen` se pintan en su propia capa en la parte superior de la página, no donde está el tag. Ver [web-sdk.md](web-sdk.md) |
 | `theme-mode` | | `light` | `light`, `dark`, `system`. Un valor inválido usa `light` |
-| `qr` | | | `desktop` o `handoff`. Si se omite, o con cualquier otro valor, la verificación empieza en este dispositivo. `desktop` muestra un código QR en un computador, con un botón para continuar en este dispositivo; un teléfono empieza de inmediato. `handoff` muestra solo el código QR y no empieza la verificación aquí. Preview lo ignora. El código abre esta página alojada con los mismos parámetros, incluido el access token, y sin `qr`. En `embed` y `overlay` la pantalla muestra el mismo control de cierre que el flujo, en `desktop` y en `handoff`. Cerrarla emite `exitedSdk`. `fullscreen` no tiene control de cierre |
+| `qr` | | | `desktop` o `handoff`. Solo para `onboarding`: `reverification` y `ocr` lo ignoran, empiezan en este dispositivo y emiten un `become-kyc:warning`. Si se omite, o con cualquier otro valor, la verificación empieza en este dispositivo. `desktop` muestra un código QR en un computador, con un botón para continuar en este dispositivo; un teléfono empieza de inmediato. `handoff` muestra solo el código QR y no empieza la verificación aquí. Preview lo ignora. El código abre esta página alojada con los mismos parámetros, incluido el access token, sin `qr`, y con un intento de un solo uso: sirve en un celular, una vez. La verificación corre en el celular; este dispositivo espera y reporta el resultado (`userFinished` o un error `QR_*`, ver [Verificación por QR](events.md#verificación-por-qr)). En `embed` y `overlay` la pantalla muestra el mismo control de cierre que el flujo, en `desktop` y en `handoff`. Cerrarla emite `exitedSdk`. `fullscreen` no tiene control de cierre |
 | `loading-text` | | `Cargando...` | Texto bajo el spinner mientras carga la configuración |
 
 **Alias.** Cada atributo también se lee con su nombre camelCase: `contractId`, `accessToken`, `userId`, `customerId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`, `qr`. Los nombres de atributos HTML no distinguen mayúsculas, así que `themeMode` y `thememode` son el mismo atributo. Cuando el atributo kebab-case está presente, tiene precedencia.
@@ -255,7 +255,7 @@ Reglas que aplican a los atributos y a los parámetros de la página alojada.
 
 ## `PublicConfig`
 
-La configuración de presentación. Los valores de tu contrato vienen del Dashboard; `setConfig()` los sobrescribe en una página. Todos los campos son opcionales en `setConfig()`. Un valor inválido restablece el grupo al que pertenece (por ejemplo todo `theming.radius`) a sus defaults, y `become-kyc:warning` lo reporta.
+La configuración de presentación. Los valores de tu contrato vienen del Dashboard; `setConfig()` los sobrescribe en una página. Todos los campos son opcionales en `setConfig()`. Un valor inválido se reemplaza por sí solo: ese campo toma el valor por defecto del SDK, el resto de su grupo se conserva y `become-kyc:warning` lo reporta. Los valores anteriores se siguen leyendo: `default` en `appearance`, `stepper.variant`, `errorBox.variant`, `lists.variant` y `headerIcon.*` es el valor por defecto del SDK, y `ordered` y `unordered` en `lists.variant` son `ordered-simple` y `unordered-simple`.
 
 ```typescript
 interface PublicConfig {
@@ -273,7 +273,7 @@ La guía de estas opciones, con ejemplos y el orden de resolución, es [customiz
 
 | Campo | Valores | Default |
 |-------|---------|---------|
-| `appearance` | `default`, `flat`, `material` | `default` |
+| `appearance` | `classic`, `flat`, `material` | `classic` |
 | `colors.light`, `colors.dark` | Objetos de paleta, ver abajo | Paletas del SDK |
 | `typography.fontFamily` | `Source Sans 3`, `Inter`, `Lora`, `JetBrains Mono` (ver [customization.md](customization.md#fuente)) | `Source Sans 3` |
 | `typography.fontSizeBase` | `{ value: number, unit: 'px' \| 'rem' \| 'em' }`, 12–24px (`rem`/`em` como 16px; fuera del rango, el borde más cercano) | 16px |
@@ -294,7 +294,7 @@ La guía de estas opciones, con ejemplos y el orden de resolución, es [customiz
 
 | Grupo | Claves |
 |-------|--------|
-| Marca | `primary` (también el botón de acción principal), `iconAccent` (trazos de acento de las ilustraciones, el divisor de la bienvenida, y las viñetas y números de las listas de consejos `ordered` y `unordered`) |
+| Marca | `primary` (también el botón de acción principal), `iconAccent` (trazos de acento de las ilustraciones, el divisor de la bienvenida, y las viñetas y números de las listas de consejos simples) |
 | Botón de acción principal | `primary`, `primaryHover`, `primaryActive`, `primaryText`, `primaryHoverText`, `primaryActiveText` |
 | Botón de acción secundaria | `secondary`, `secondaryHover`, `secondaryActive`, `secondaryText`, `secondaryHoverText`, `secondaryActiveText` |
 | Botón de acción de texto | `tertiary`, `tertiaryHover`, `tertiaryActive`, `tertiaryText`, `tertiaryHoverText`, `tertiaryActiveText` |
@@ -331,12 +331,12 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 | `input.size` | `sm`, `md`, `lg` | `md` |
 | `stepper.show` | `boolean` | `true` |
 | `stepper.size` | `sm`, `md`, `lg` | `md` |
-| `stepper.variant` | `default`, `progress`, `dots`, `numbered` | `default` |
+| `stepper.variant` | `segments`, `progress`, `dots`, `numbered` | `segments` |
 | `stepper.position` | `bottom` (pie), `top-below` (una fila debajo de la fila del logo y el cierre), `top-above` (una fila encima). Un `top` guardado se lee como `top-below` | `bottom` |
 | `stepper.width` | `compact`, `full`. `full` ocupa toda su fila | `compact` |
 | `stepper.alignment` | `left`, `center`, `right`. Dónde se ubica el stepper en su fila | `center` |
 | `closeButton.variant` | `close`, `back` | `close` |
-| `errorBox.variant` | `default`, `alert`, `danger` | `default` |
+| `errorBox.variant` | `plain`, `alert`, `danger` | `plain` |
 
 ### `branding`
 
@@ -348,16 +348,19 @@ Los colores son valores hex, nombres de color o funciones como `rgb()`, `hsl()`,
 | `logo.position` | `top-left`, `top-center`, `top-right` | `top-center` |
 | `logo.background` | Color CSS | `transparent` |
 | `logo.opacity` | `0`–`1` | `1` |
-| `logo.scale` | `1`–`1.4`. Amplía el dibujo dentro del recuadro. Un valor fuera de ese rango se dibuja en el extremo más cercano | `1` |
+| `logo.scale` | `0.5`–`1.5`. Cambia el tamaño del dibujo dentro del recuadro; el recuadro conserva su tamaño. Un valor fuera de ese rango se dibuja en el extremo más cercano | `1` |
 | `logo.shadow` | `none`, `xs`, `sm`, `md`, `lg` | `none` |
 | `logo.radius` | `xs`, `sm`, `md`, `lg`, `xl`, `full` | `lg` |
 | `illustrations.captureIntro.url` | URL de imagen. Reemplaza la ilustración de la pantalla de preparación del documento. Vacía mantiene la ilustración por defecto | `''` |
 | `illustrations.livenessIntro.url` | URL de imagen. Reemplaza la ilustración de la pantalla de preparación de la selfie. Vacía mantiene la ilustración por defecto | `''` |
 | `illustrations.captureIntro.position`, `illustrations.livenessIntro.position` | `left`, `center`, `right`. Ubicación horizontal de la ilustración de preparación en la pantalla o sobre el título, independiente de `ui.presentation.contentAlignment`. Sin efecto con `ui.headerIcon.<step>: 'inline'` | `center` |
 | `illustrations.statusSuccess.url` | URL de imagen. Reemplaza el ícono de Completado de la pantalla final de éxito. Solo se muestra cuando `ui.showStatusIcons` es `true` | `''` |
+| `illustrations.statusError.url` | URL de imagen. Reemplaza el ícono de las pantallas de error. Solo se muestra cuando `ui.showStatusIcons` es `true` | `''` |
+| `illustrations.statusLoading.url` | URL de imagen. Reemplaza el indicador de carga de las pantallas de espera. Solo se muestra cuando `ui.showStatusIcons` es `true` | `''` |
 | `illustrations.closeConfirmation.url` | URL de imagen. Se muestra sobre el título de la confirmación de cierre. Vacía no muestra imagen | `''` |
+| `illustrations.<place>.scale` | `0.5`–`1.5`, en todos los lugares. Cambia el tamaño de la imagen dentro de su espacio; el espacio conserva su tamaño. Un valor fuera de ese rango se dibuja en el extremo más cercano | `1` |
 
-Consulta [Ilustraciones](customization.md#ilustraciones).
+Las URL de imagen, incluida `logo.url`, deben ser `http(s)://`, una ruta relativa, `blob:` o `data:image/`; cualquier otra dirección se ignora. Consulta [Ilustraciones](customization.md#ilustraciones).
 
 ### `texts`
 
@@ -377,10 +380,10 @@ Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Lo
 | `showGuides` | `boolean`. Narra las introducciones del documento y la selfie, con un control para silenciar. `false` deja las mismas pantallas, sin voz y sin ese control | `true` |
 | `showNextSteps` | `boolean`. Muestra los pasos de "qué sigue" en la pantalla de éxito del resultado | `true` |
 | `showErrorTips` | `boolean`. Muestra la tarjeta de consejos en las pantallas de error: captura interrumpida, foto del documento o selfie rechazada, envío fallido. Los pasos para permitir la cámara se muestran siempre | `true` |
-| `lists.variant` | `default`, `ordered`, `unordered`. Cómo se muestra cada lista de consejos (las listas de pasos siguen numeradas) | `default` |
-| `headerIcon.intro` | `default`, `inline`. `inline` pone un ícono antes del encabezado de la bienvenida, sobre un divisor. Ver [Encabezados de introducción](customization.md#encabezados-de-introducción) | `default` |
-| `headerIcon.capture` | `default`, `above`, `inline`. Dónde pone la pantalla del documento su ilustración: `above`, sobre el título, o `inline`, a tamaño de ícono antes del texto del título (el ícono de documento cuando no hay URL) | `default` |
-| `headerIcon.liveness` | `default`, `above`, `inline`. Lo mismo para la pantalla de la selfie | `default` |
+| `lists.variant` | `ordered-styled`, `unordered-styled`, `ordered-simple`, `unordered-simple`. Cómo se muestra cada lista de consejos (las listas de pasos siguen numeradas). Ver [Listas](customization.md#listas-de-consejos) | Sin definir: recuadros numerados en las pantallas de introducción y revisión, recuadros con viñeta en las de carga y error |
+| `headerIcon.intro` | `none`, `inline`. `inline` pone un ícono antes del encabezado de la bienvenida, sobre un divisor. Ver [Encabezados de introducción](customization.md#encabezados-de-introducción) | `none` |
+| `headerIcon.capture` | `content`, `above`, `inline`. Dónde pone la pantalla del documento su ilustración: en la pantalla (`content`), `above`, sobre el título, o `inline`, a tamaño de ícono antes del texto del título (el ícono de documento cuando no hay URL) | `content` |
+| `headerIcon.liveness` | `content`, `above`, `inline`. Lo mismo para la pantalla de la selfie | `content` |
 | `atdpVariant` | `inline`, `modal`. Cómo se muestran los términos de tratamiento de datos. Ver [Términos de tratamiento de datos](customization.md#términos-de-tratamiento-de-datos) | `inline` |
 | `presentation.contentAlignment` | `left`, `center`, `justify`. Cómo alinea su contenido cada pantalla y diálogo. Ver [Alineación del contenido](customization.md#alineación-del-contenido) | `center` |
 | `presentation.contentVerticalAlignment` | `top`, `center`, `bottom`. Dónde se ubica el contenido de una pantalla en el espacio sobre sus botones, que siguen abajo: arriba, al centro o junto a los botones. El título del paso sobre el contenido no se mueve. Las introducciones del documento y la selfie ya centran su contenido | `top` |
@@ -418,7 +421,7 @@ Se despachan en el botón.
 | Evento | `detail` |
 |--------|----------|
 | `become:result` | `{ flow, userId, contractId, data }` |
-| `become:userFinishedSdk` | `{ flow, data }` |
+| `become:userFinishedSdk` | `{ flow, data, userId, executionMode }` |
 | `become:exitedSdk` | `{ data }` |
 | `become:errorSdk` | `{ code, message?, status?, retryable?, data?, flow? }` |
 
