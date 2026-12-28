@@ -6,16 +6,14 @@ The client does not send provider addons. The server sets them.
 
 ## POST `/telcoRisk`
 
-**Required grant type:** `standalone:telco`  
-**Required scope:** `full_access`
+**Required grant type:** `standalone:telco`
 
-Request the token with **POST** [`/auth`](auth.md) and `"grant_type": "standalone:telco"` before calling this endpoint. The JWT must include scope `full_access` and belong to the same company that owns the `contract_id`.
+Request the token with **POST** [`/auth`](auth.md) and `"grant_type": "standalone:telco"` before calling this endpoint. The JWT must belong to the same company that owns the `contract_id`.
 
 | Item | Value |
 |---|---|
 | Method / path | `POST /api/v1/telcoRisk` |
 | Auth | `Authorization: Bearer <access_token>` |
-| Scope | `full_access` |
 | Grant | `standalone:telco` |
 | Content-Type | `application/json` |
 
@@ -376,7 +374,7 @@ The last message uses the field name required by the contract. `fecha_apertura_p
 
 ## Quick guide
 
-1. Get a token with grant `standalone:telco` and scope `full_access` from [JWT authentication](auth.md).
+1. Get a token with grant `standalone:telco` from [JWT authentication](auth.md).
 2. Make sure the contract is contracted for the service and still has quota.
 3. If you need a configured extra pillar, send the [extra pillar request](pilares-extra.md). Do not assume the field exists in the body until Become confirms it is loaded.
 4. Call `POST /api/v1/telcoRisk` with the agreed fields.

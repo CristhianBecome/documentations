@@ -6,16 +6,14 @@ El cliente no envía addons del proveedor: los fija el servidor.
 
 ## POST `/telcoRisk`
 
-**Grant type requerido:** `standalone:telco`  
-**Scope requerido:** `full_access`
+**Grant type requerido:** `standalone:telco`
 
-Solicite el token en **POST** [`/auth`](auth.md) con `"grant_type": "standalone:telco"` antes de llamar a este endpoint. El JWT debe traer scope `full_access` y pertenecer a la misma compañía dueña del `contract_id`.
+Solicite el token en **POST** [`/auth`](auth.md) con `"grant_type": "standalone:telco"` antes de llamar a este endpoint. El JWT debe pertenecer a la misma compañía dueña del `contract_id`.
 
 | Ítem | Valor |
 |---|---|
 | Método / path | `POST /api/v1/telcoRisk` |
 | Auth | `Authorization: Bearer <access_token>` |
-| Scope | `full_access` |
 | Grant | `standalone:telco` |
 | Content-Type | `application/json` |
 
@@ -374,7 +372,7 @@ El último mensaje usa el nombre del campo requerido por el contrato. `fecha_ape
 
 ## Guía rápida
 
-1. Obtenga el token con grant `standalone:telco` y scope `full_access` en [Autenticación JWT](auth.md).
+1. Obtenga el token con grant `standalone:telco` en [Autenticación JWT](auth.md).
 2. Asegúrate de tener contratado el contrato con el servicio y con cupo.
 3. Si necesitas un pilar extra configurado, envía la [solicitud de pilar adicional](pilares-extra.md). No asumas que el campo existe en el body hasta que Become confirme la carga.
 4. Llame `POST /api/v1/telcoRisk` con los campos acordados.
