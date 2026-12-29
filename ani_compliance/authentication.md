@@ -9,7 +9,7 @@ Para acceder a la API de Verificación ANI Compliance, es necesario autenticarse
 3. **Generar token:** Utiliza el endpoint `/auth` enviando credenciales y el `grant_type` específico de ese recurso
 4. **Usar token:** Incluye el JWT en el header `Authorization: Bearer <token>` de las solicitudes a ese recurso
 
-> El `grant_type` de cada endpoint se documenta en la página del recurso correspondiente. Para los endpoints de esta API, el valor requerido es `standalone:ani`.
+> El `grant_type` de cada endpoint se documenta en la página del recurso correspondiente. Para los endpoints de esta API, el valor válido y exigido es `standalone:ani`.
 
 ## Flujo de autenticación
 
@@ -50,7 +50,9 @@ El token debe incluirse en el encabezado `Authorization` en las solicitudes post
 Authorization: Bearer <tu_jwt_token>
 ```
 
-Todas las solicitudes a los endpoints protegidos (excepto `/auth`) deben incluir este header. El token debe haberse obtenido con el `grant_type` indicado en la documentación de cada recurso.
+Todas las solicitudes a los endpoints protegidos (excepto `/auth`) deben incluir este header. El token debe haberse obtenido con `"grant_type": "standalone:ani"`.
+
+Los status y cuerpos de `/auth` están en [Autenticación JWT](endpoints/auth.md). Un token inválido o vencido responde 401. Un token con otro `grant_type` responde 403.
 
 ## Siguientes pasos
 

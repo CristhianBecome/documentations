@@ -40,7 +40,7 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/auth' \
 
 ### Respuestas de la API
 
-#### ✅ **200 - Autenticación exitosa**
+#### **200 - Autenticación exitosa**
 ```json
 {
   "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
@@ -49,21 +49,9 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/auth' \
 }
 ```
 
-#### ⚠️ **200 - Credenciales inactivas**
-```json
-{
-  "msg": "credential inactive"
-}
-```
-
 ### Manejo de errores
 
 #### **400 - Bad Request**
-
-**Solicitud no es JSON:**
-```json
-{ "msg": "Missing JSON in request" }
-```
 
 **Falta client_id:**
 ```json
@@ -75,43 +63,92 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/auth' \
 { "msg": "Missing client_secret parameter" }
 ```
 
-**grant_type inválido:**
+**grant_type vacío:**
 ```json
-{ "msg": "Invalid grant_type" }
+{ "msg": "grant_type must be a non-empty string" }
+```
+
+**grant_type con formato inválido:**
+```json
+{ "msg": "Invalid grant_type format: '<valor>'. Expected 'resource:action' (create, update, get), 'standalone:<service>', or 'secret:manage'" }
+```
+
+**grant_type desconocido:**
+```json
+{ "msg": "Unknown grant_type: '<valor>'" }
 ```
 
 #### **401 - Unauthorized**
 
-**Credenciales inválidas:**
+**Credenciales inválidas, cliente inexistente o reCAPTCHA inválido:**
 ```json
 { "msg": "Invalid login details" }
+```
+
+#### **403 - Forbidden**
+
+**Credenciales inactivas:**
+```json
+{ "msg": "credential inactive" }
+```
+
+**El cliente no tiene asignado ese grant:**
+```json
+{ "msg": "grant_type not allowed for this client" }
 ```
 
 #### **404 - Not Found**
 
 **Empresa no encontrada:**
 ```json
-{ "error": "Not Found" }
+{ "msg": "Company not found" }
+```
+
+#### **422 - Unprocessable Entity**
+
+**La solicitud no es JSON válido o el body no se puede leer.** `msg` resume el primer error y `detail` trae la lista:
+
+```json
+{
+  "msg": "body: Input should be a valid dictionary or object to extract fields from",
+  "detail": [
+    {
+      "type": "model_attributes_type",
+      "loc": ["body"],
+      "msg": "Input should be a valid dictionary or object to extract fields from",
+      "input": null
+    }
+  ]
+}
+```
+
+#### **429 - Too Many Requests**
+
+**Cuenta bloqueada por demasiados intentos fallidos:**
+```json
+{
+  "error": "Cuenta temporalmente bloqueada",
+  "message": "Demasiados intentos fallidos. Intenta nuevamente más tarde"
+}
 ```
 
 ### Proceso de validación
 
-La API sigue este flujo de validación:
-
-1. **Validación de formato JSON** → Error 400 si la solicitud no es JSON válido
-2. **Validación de parámetros** → Error 400 si faltan `client_id`, `client_secret` o `grant_type`
-3. **Validación de grant_type** → Error 400 si el `grant_type` no es reconocido
-4. **Validación de cliente** → Error 401 si el client_id no existe
-5. **Validación de estado activo** → Respuesta 200 si las credenciales están inactivas
-6. **Validación de empresa** → Error 404 si la empresa no existe
-7. **Validación de contraseña** → Error 401 si el client_secret es incorrecto
-8. **Autenticación exitosa** → Respuesta 200 con token JWT acotado al `grant_type` solicitado
+1. **Validación de formato JSON** → 422 si la solicitud no es JSON válido
+2. **Validación de parámetros** → 400 si faltan `client_id` o `client_secret`, o si `grant_type` viene vacío, con formato inválido o desconocido
+3. **Rate limit** → 429 si la cuenta está bloqueada por intentos fallidos
+4. **Validación de cliente** → 401 si el `client_id` no existe
+5. **Validación de estado activo** → 403 si las credenciales están inactivas
+6. **Validación de grant_type** → 403 si el cliente no tiene asignado `standalone:ani`
+7. **Validación de empresa** → 404 si la empresa no existe
+8. **Validación de contraseña** → 401 si el `client_secret` es incorrecto
+9. **Autenticación exitosa** → 200 con token JWT acotado a `standalone:ani`
 
 ### Información importante
 
 - El token JWT contiene información del cliente, empresa y el alcance (`grant_type`) autorizado
 - Los campos `exp` e `iat` son timestamps Unix para fecha de expiración y emisión
-- El `grant_type` válido para los endpoints de esta API es `standalone:ani`
+- El `grant_type` válido y exigido para los endpoints de esta API es `standalone:ani`
 - Solicita un token distinto para cada recurso; un token emitido para un `grant_type` no sirve para otro
 - Guarda el `access_token` para incluirlo en las solicitudes al endpoint asociado a ese `grant_type`
 - Si el `grant_type` solicitado no funciona o el token no autoriza la operación, notifica al equipo de soporte para habilitar la operación en el usuario solicitado

@@ -8,6 +8,8 @@ Endpoint principal para verificar la identidad de una persona consultando los re
 
 Solicite el token en **POST** [`/auth`](auth.md) con `"grant_type": "standalone:ani"` antes de llamar a este endpoint.
 
+Hace falta un Bearer con scope `full_access` y `grant_type` `standalone:ani`.
+
 ### Headers requeridos
 
 ```http
@@ -19,7 +21,7 @@ Authorization: Bearer <tu_jwt_token>
 
 ```json
 {
-  "document_number": 12345678,
+  "document_number": "12345678",
   "contract_id": 100,
   "departamentoExpedicion": "VALLE",
   "fechaExpedicion": "15/03/1990",
@@ -35,15 +37,17 @@ Authorization: Bearer <tu_jwt_token>
 
 | Campo | Tipo | Requerido | Descripción |
 |-------|------|-----------|-------------|
-| `document_number` | number | ✅ | Número de cédula de ciudadanía |
-| `contract_id` | number | ✅ | ID del contrato asignado |
-| `departamentoExpedicion` | string | ✅ | Departamento donde se expidió la cédula |
-| `fechaExpedicion` | string | ✅ | Fecha de expedición (formato DD/MM/YYYY) |
-| `municipioExpedicion` | string | ✅ | Municipio donde se expidió la cédula |
-| `primerApellido` | string | ✅ | Primer apellido registrado |
-| `segundoNombre` | string | ✅ | Segundo nombre registrado |
-| `primerNombre` | string | ✅ | Primer nombre registrado |
-| `segundoApellido` | string | ✅ | Segundo apellido registrado |
+| `document_number` | string | Sí | Número de cédula de ciudadanía. Un número JSON se convierte a string. `null` responde 422. |
+| `contract_id` | integer | Sí | ID del contrato asignado. Texto, decimal o `null` responden 422. |
+| `departamentoExpedicion` | string o null | Sí | Departamento donde se expidió la cédula. La llave es obligatoria; el valor puede ser `null`. |
+| `fechaExpedicion` | string o null | Sí | Fecha de expedición. Formato recomendado `DD/MM/YYYY`. La llave es obligatoria; el valor puede ser `null`. |
+| `municipioExpedicion` | string o null | Sí | Municipio donde se expidió la cédula. La llave es obligatoria; el valor puede ser `null`. |
+| `primerApellido` | string o null | Sí | Primer apellido registrado. La llave es obligatoria; el valor puede ser `null`. |
+| `segundoNombre` | string o null | Sí | Segundo nombre registrado. La llave es obligatoria; el valor puede ser `null` si la persona no tiene segundo nombre. |
+| `primerNombre` | string o null | Sí | Primer nombre registrado. La llave es obligatoria; el valor puede ser `null`. |
+| `segundoApellido` | string o null | Sí | Segundo apellido registrado. La llave es obligatoria; el valor puede ser `null` si la persona no tiene segundo apellido. |
+
+El contrato debe tener habilitada la consulta standalone de Registraduría (`can_registraduria_co_standalone`) y usar proveedor ANI.
 
 ### Ejemplo de request
 
@@ -52,7 +56,7 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/aniCompliance' \
 --header 'Content-Type: application/json' \
 --header 'Authorization: Bearer tu_jwt_token_aqui' \
 --data '{
-    "document_number": 12345678,
+    "document_number": "12345678",
     "contract_id": 100,
     "departamentoExpedicion": "VALLE",
     "fechaExpedicion": "15/03/1990",
@@ -66,10 +70,14 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/aniCompliance' \
 
 ### Respuestas de la API
 
-#### ✅ **200 - Verificación exitosa**
+Un HTTP 200 puede ser una comparación, un error de contrato o un aviso de mantenimiento. Distinga el caso por el cuerpo.
+
+#### **200 - Comparación**
+
+Cada campo de comparación es `true` si coincide con el registro oficial y `false` si no coincide. Un 200 de comparación no implica que la cédula esté vigente: lea `nuip_status_code`.
+
 ```json
 {
-  "document_number": true,
   "departamentoExpedicion": true,
   "fechaExpedicion": false,
   "municipioExpedicion": true,
@@ -78,104 +86,169 @@ curl --location 'https://api.svi.becomedigital.net/api/v1/aniCompliance' \
   "primerNombre": true,
   "segundoApellido": true,
   "nuip_status": "VIGENTE",
-  "nuip_status_code": "1"
+  "nuip_status_code": "0"
+}
+```
+
+Si el registro llega sin estado usable, la API igual compara los campos y responde 200 con `nuip_status` `"ESTADO NO DEFINIDO"` y `nuip_status_code` en `null`.
+
+#### **200 - Error de contrato**
+
+Estos resultados salen en 200. El cuerpo es solo `msg`.
+
+**El contrato no existe para la compañía del token:**
+
+```json
+{ "msg": "No se encontro el contrato" }
+```
+
+**El token no puede usar ese `contract_id`:**
+
+```json
+{ "msg": "Acceso no autorizado para el contract_id solicitado" }
+```
+
+**El contrato no tiene habilitada esta consulta:**
+
+```json
+{ "msg": "Contrato no disponible para este servicio" }
+```
+
+**Se alcanzó el máximo de validaciones:**
+
+```json
+{ "msg": "Límite de validaciones alcanzado" }
+```
+
+#### **200 - Mantenimiento o sin datos de cédula**
+
+Cuando ANI está en mantenimiento, no entrega `datosCedulas`, hay timeout o la consulta no obtiene un registro usable, la API responde 200 con este cuerpo:
+
+```json
+{
+  "estadoConsulta": {
+    "numeroControl": "0",
+    "codError": "016",
+    "descripcionError": "El sistema se encuentra en mantenimiento. Esta consulta no será registrada en el sistema.",
+    "fechaHoraConsulta": "YYYY-MM-DD HH:MM:SS"
+  },
+  "datosCedulas": null,
+  "msg": "No se pudo obtener información del documento"
 }
 ```
 
 ### Manejo de errores
 
+#### **401 - Unauthorized**
+
+Cuando falta el token o el JWT es inválido, la respuesta incluye `WWW-Authenticate: Bearer`.
+
+**Sin Bearer:**
+
+```json
+{ "msg": "Not authenticated" }
+```
+
+**Token inválido o vencido:**
+
+```json
+{ "msg": "Token invalid or expired" }
+```
+
+**El token no trae el claim de identidad:**
+
+```json
+{ "msg": "Token missing identity claim" }
+```
+
+#### **403 - Forbidden**
+
+**Scope distinto de `full_access`:**
+
+```json
+{ "msg": "This token is not authorized for this operation" }
+```
+
+**El `grant_type` no es `standalone:ani`:**
+
+```json
+{ "msg": "Token grant type not authorized for this endpoint" }
+```
+
 #### **412 - Precondition Failed**
 
-**Campos faltantes o inválidos:**
-
-```json
-{ "msg": "debes indicar document_number asociado" }
-```
-
-```json
-{ "msg": "debes indicar contract_id asociado" }
-```
-
-```json
-{ "msg": "el contract_id debe ser un valor de tipo entero" }
-```
-
-```json
-{ "msg": "debes indicar departamentoExpedicion asociado" }
-```
-
-```json
-{ "msg": "debes indicar fechaExpedicion asociado" }
-```
-
-```json
-{ "msg": "debes indicar municipioExpedicion asociado" }
-```
-
-```json
-{ "msg": "debes indicar primerApellido asociado" }
-```
-
-```json
-{ "msg": "debes indicar primerNombre asociado" }
-```
-
-```json
-{ "msg": "debes indicar segundoApellido asociado" }
-```
-
-```json
-{ "msg": "debes indicar segundoNombre asociado" }
-```
-
-**Problema con el contrato:**
+El contrato no incluye este servicio (el proveedor de Registraduría no es ANI):
 
 ```json
 { "msg": "El contrato no contiene este servicio" }
 ```
 
+#### **422 - Unprocessable Entity**
+
+Si falta una llave requerida, `document_number` es `null` o `contract_id` no es entero, la respuesta es 422. `msg` cita el primer error. Si hay más, van todos en `detail`. `input` repite el JSON enviado.
+
+```json
+{
+  "msg": "body → document_number: Field required",
+  "detail": [
+    {
+      "type": "missing",
+      "loc": ["body", "document_number"],
+      "msg": "Field required",
+      "input": {},
+      "url": "https://errors.pydantic.dev/2.14/v/missing"
+    },
+    {
+      "type": "missing",
+      "loc": ["body", "contract_id"],
+      "msg": "Field required",
+      "input": {},
+      "url": "https://errors.pydantic.dev/2.14/v/missing"
+    }
+  ]
+}
+```
+
 #### **500 - Internal Server Error**
 
 ```json
-{ "msg": "No se pudo obtener información del documento" }
-```
-
-#### **401 - Unauthorized**
-
-```json
-{ "msg": "Token JWT inválido o expirado" }
+{ "msg": "Ocurrió un error inesperado" }
 ```
 
 ### Proceso de validación
 
-La API sigue este flujo de validación:
+1. **Token** — 401 si falta el Bearer, el token es inválido, venció o no trae el claim de identidad. 403 si el scope no es `full_access` o el `grant_type` no es `standalone:ani`.
+2. **Schema del body** — 422 si falta una llave requerida o un tipo no es válido.
+3. **Contrato** — 200 con `msg` si no existe, el token no puede usarlo, no tiene la consulta habilitada o llegó al límite.
+4. **Proveedor** — 412 si el contrato no contiene este servicio.
+5. **Consulta** — 200 de mantenimiento si no hay datos de cédula usables; 200 de comparación si hay registro.
+6. **Error no capturado** — 500.
 
-1. **Validación de token JWT** → Error 401 si el token es inválido o ha expirado
-2. **Validación de document_number** → Error 412 si el campo está ausente
-3. **Validación de contract_id** → Error 412 si está ausente o no es un número entero
-4. **Validación de campos obligatorios** → Error 412 si falta cualquiera de los 8 campos requeridos
-5. **Validación del contrato** → Error 412 si el contrato no incluye este servicio
-6. **Consulta de verificación** → Error 500 si no se puede obtener información del documento
-7. **Respuesta exitosa** → Código 200 con las comparaciones y el estado de la cédula
+Una comparación exitosa incrementa el cupo del contrato. Un 200 de error de contrato o de mantenimiento no lo incrementa.
 
 ### Interpretación de la respuesta
 
-La respuesta exitosa incluye campos de comparación que indican si cada dato proporcionado coincide con los registros oficiales:
+La respuesta de comparación incluye un booleano por cada dato enviado:
 
-- `document_number` - Indica si el número de documento coincide
-- `departamentoExpedicion` - Indica si el departamento de expedición coincide  
+- `departamentoExpedicion` - Indica si el departamento de expedición coincide
 - `fechaExpedicion` - Indica si la fecha de expedición coincide
 - `municipioExpedicion` - Indica si el municipio de expedición coincide
 - `primerApellido` - Indica si el primer apellido coincide
 - `segundoNombre` - Indica si el segundo nombre coincide
 - `primerNombre` - Indica si el primer nombre coincide
 - `segundoApellido` - Indica si el segundo apellido coincide
-- `nuip_status` - Estado descriptivo de la cédula en formato texto legible (ej: "VIGENTE", "CANCELADA", "PENDIENTE")
-- `nuip_status_code` - Código numérico del estado de la cédula
+- `nuip_status` - Estado de la cédula en mayúsculas (ej: `"VIGENTE"`, `"CANCELADA POR MUERTE"`, `"ESTADO NO DEFINIDO"`)
+- `nuip_status_code` - Código del estado de la cédula, como string (ej: `"0"`, `"21"`). Puede ser `null`
+
+La comparación ignora mayúsculas y colapsa espacios. Las fechas se normalizan a `DD/MM/YYYY`; también se aceptan `YYYY-MM-DD`, `YYYY/MM/DD`, `DD-MM-YYYY` y `YYYY-MM-DD HH:MM:SS`. Si ambos lados vienen vacíos o `null`, el campo queda `true`.
+
+`document_number` se usa para consultar el registro. La respuesta de comparación no incluye ese campo.
+
+Un **200 con solo `msg`** es un resultado de contrato. Un **200 con `codError` `"016"`** es mantenimiento o falta de datos de cédula.
 
 ### Estados de cédula de ciudadanía
 
-El campo `nuip_status_code` retorna un código numérico que indica el estado actual de la cédula de ciudadanía en los registros oficiales de la Registraduría Nacional. A continuación se detallan todos los códigos posibles y su significado:
+El campo `nuip_status_code` retorna el código del estado actual de la cédula en los registros oficiales de la Registraduría Nacional. `nuip_status` amplía el significado en mayúsculas.
 
 | **Código** | **Descripción del estado** |
 |------------|----------------------------|
@@ -191,21 +264,23 @@ El campo `nuip_status_code` retorna un código numérico que indica el estado ac
 | 26 | Cancelada por Mala Elaboración |
 | 27 | Cancelada con reasignación de cupo numérico |
 | 28 | Cancelada por Extranjería sin Carta de Naturaleza |
-| 51 | Cancelada por Muerte Facultad Ley 1365 de 2009 |
+| 51 | Cancelada por Muerte Facultad Ley 1365 2009 |
 | 52 | Cancelada por Intento de Doble Cedulación NO Expedida |
 | 53 | Cancelada por Falsa Identidad |
 | 54 | Cancelada por Menoría de Edad NO Expedida |
 | 55 | Cancelada por Extranjería NO Expedida |
-| 56 | Cancelada por Mala Elaboración NO Expedida |
+| 56 | Cancelada por Mala Elaboración No Expedida |
 | 88 | Pendiente Solicitud en Reproceso |
 | 99 | Pendiente por estar en Proceso de Expedición |
+
+Un código fuera de esta tabla produce `nuip_status` `"ESTADO NO DEFINIDO"`.
 
 ### Clasificación de estados
 
 **Estados válidos y vigentes:** Códigos 0, 1, 12, 14
 - La cédula está vigente y puede ser utilizada para identificación
 
-**Estados cancelados:** Códigos 21-28, 51-56  
+**Estados cancelados:** Códigos 21-28, 51-56
 - La cédula ha sido cancelada por diferentes motivos y no es válida
 
 **Estados pendientes:** Códigos 88, 99
