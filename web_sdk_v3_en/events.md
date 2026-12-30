@@ -282,7 +282,7 @@ Emitted for fatal or blocking errors. Dispatched as a separate `CustomEvent` (no
 - `QR_SESSION_INVALID` — The QR attempt service refused the access token. `status` 401: the request carried no valid Bearer token. `status` 403: the token is invalid, expired, or issued for another environment (check that `environment` matches the token). Not retried. See [QR verification](#qr-verification).
 - `QR_EXPIRED` — The QR code expired before the verification finished, or no longer exists (`status` 404).
 - `QR_FAILED` — The verification on the phone failed. `failureReason` is the reason the phone reported; `retryable` says whether a new attempt can succeed.
-- `QR_CANCELLED` — The QR attempt was cancelled.
+- `QR_CANCELLED` — The QR attempt was cancelled. `retryable` is true when the person invalidated the code on the computer: a new code can be generated.
 - `QR_STATUS_UNAVAILABLE` — The desktop could not confirm how the phone's verification ended, and the person chose to cancel. It does not mean the verification failed: retrieve the results with the API.
 - `QR_CREATE_FAILED` — The QR code could not be created. `retryable` is true when the service was unavailable.
 
@@ -304,11 +304,21 @@ Emitted for non-critical initialization warnings.
 
 ## QR verification
 
-With `qr="desktop"` or `qr="handoff"`, `<become-kyc-sdk>` and `<become-button>` show a QR code. The person scans it and runs the verification on the phone. The computer does not take part: it waits and reports how the phone's verification ended.
+QR verification lets a person who opens the verification on a computer complete it on their phone. It is optional and off unless your contract enables it. It is useful when people start on a computer that may have no camera, or a worse one than their phone's.
 
-QR is available for `onboarding` only: its results reach you by webhook or the API, not through the phone's events. `reverification` and `ocr` deliver their result on events of the device that ran them, so with `qr` set they start on this device as usual, and `become-kyc:warning` says `qr` was ignored.
+**Enabling it.** QR is a contract setting managed by Become; no attribute or `setConfig()` value turns it on or off. Ask support to enable it for your contract. Your integration stays the same: `<become-kyc-sdk>`, `<become-button>`, and the hosted page show the code when the contract has it on.
 
-Each code works once. The first phone that opens it uses it; a second scan, or a reload on the phone, shows that the code was already used.
+**Who sees the code.** A computer, a device with a mouse or trackpad, shows a QR code instead of starting the verification. A phone or tablet that opens the same page runs the verification directly, without a code.
+
+**Moving to the phone.** The person scans the code with the phone's camera. The phone opens the hosted page with the values of your integration (`contract-id`, `access-token`, `user-id`, `flow`, `locale`, `country`, `doc-type`, `redirect-url`, and the rest, except `customer-id`: see the limitations below) and runs the verification there. When the phone finishes, it tells the person to return to their computer (text `result.qr.successMessage`) and opens `redirect-url` if you set one. Meanwhile, the computer waits and reports how the phone's verification ended.
+
+QR is available for `onboarding` only: its results reach you by webhook or the API, not through the phone's events. `reverification` and `ocr` deliver their result on events of the device that ran them, so they always start on the device that opened them, without a code.
+
+By default the computer also offers **Continuar en este dispositivo**, so the person can verify on the computer instead. The contract can turn it off: the computer then shows only the code, and the verification never starts there.
+
+Each code is one attempt. The phone that opens it first keeps it: a reload on that phone continues the same verification. Another device that opens the same code sees that it was already opened on another device. A code that ended cannot be opened again.
+
+Under the code, two icon buttons help: one shows the code larger (**Ampliar código QR**), the other copies the link the code contains (**Copiar enlace**), for example to open it on the phone another way. That link carries the access token, like the code.
 
 What the computer shows and emits:
 
@@ -320,21 +330,26 @@ What the computer shows and emits:
 | Failed | An end screen | `become-kyc:error` `QR_FAILED` |
 | Code expired | An end screen | `become-kyc:error` `QR_EXPIRED` |
 | Code cancelled | An end screen | `become-kyc:error` `QR_CANCELLED` |
+| Code invalidated on the computer | An end screen | `become-kyc:error` `QR_CANCELLED` with `retryable: true` |
 | Token refused | An end screen | `become-kyc:error` `QR_SESSION_INVALID` |
 
-Each outcome is emitted once. Closing an end screen emits `exitedSdk`.
+Each outcome is emitted once per code, as soon as the computer learns it. Closing an end screen emits `exitedSdk`.
+
+**New code.** After `QR_EXPIRED`, `QR_CANCELLED`, or a `QR_FAILED` with `retryable: true`, the end screen offers **Generar nuevo código**. A new code is a new attempt with its own outcome; an ended code is never reused. The same element can therefore emit a `QR_*` error and later `result` and `userFinished` for the next code. Treat a `QR_*` error as the end of that code. The session ends with `userFinished` or `exitedSdk`.
+
+**Invalidar código.** When a code has stayed unopened for the time your contract sets (5 minutes by default), the computer offers **Invalidar código**. It checks the code first. If nobody opened it, the code is cancelled and the computer emits `QR_CANCELLED` with `retryable: true`. If a phone opened it meanwhile, nothing is cancelled and the computer shows the waiting screen. The computer never cancels a code a phone has opened.
 
 The completion is the same as after a local onboarding: `result` and `userFinished` carry the same fields, and their `data` is the `newIdentity` response (`code`, `message`, `url_resource`, `user_id`) for the identity the phone created or used. Only `executionMode` tells them apart. Then wait for the [webhook](integration-guide.md#webhook-notification) or [retrieve the transaction results](integration-guide.md#retrieve-the-transaction-results) with that `userId`.
 
 The computer checks the code every few seconds. When the service does not answer after several retries, the person sees **Volver a consultar** and **Cancelar**. Volver a consultar checks the same code again. Cancelar ends the code and emits the outcome it could confirm (`QR_CANCELLED`, `QR_FAILED`, or `userFinished` if the phone had finished), else `QR_STATUS_UNAVAILABLE`, then `exitedSdk`.
 
-With `qr="desktop"`, **Continuar en este dispositivo** is always offered. Choosing it checks the computer's camera first. Without a camera, or without permission, the person sees what to do, **Reintentar**, and **Volver al código QR**; the code stays valid meanwhile and the same code is shown again. Once a camera works, the code is cancelled so the phone can no longer use it, and the verification starts on the computer. A phone that already opened the code keeps it: the computer then shows the waiting screen instead.
+When the contract allows it, **Continuar en este dispositivo** is offered. Choosing it checks the computer's camera first. Without a camera, or without permission, the person sees what to do, **Reintentar**, and **Volver al código QR**; the code stays valid meanwhile and the same code is shown again. Once a camera works, the code is cancelled so the phone can no longer use it, and the verification starts on the computer. A phone that already opened the code keeps it: the computer then shows the waiting screen instead.
 
-While a code is live, reloading or closing the page asks for confirmation, when the browser allows it. After a reload the same code is shown again while it can still be used, or a new one when it ended. Leaving cancels a code nobody opened yet, as far as the browser lets the request go out.
+While a code is live, reloading or closing the page asks for confirmation, when the browser allows it. A reload is not a cancellation: with the same attributes, the same code is shown again while it can still be used, or a new one when it ended. Closing the SDK (its close control, or removing the element) cancels a code nobody opened yet, as far as the browser lets the request go out. Closing the tab does not: that code stays valid until the service expires it.
 
-**Limitations.** The computer and the phone do not talk to each other. Closing the computer's page, or its waiting screen giving up, does not stop a verification that already started on the phone; that verification can still finish and reach your webhook. How long a code stays valid is decided by the service, not by the SDK.
+**Limitations.** The computer and the phone do not talk to each other. Closing the computer's page, or its waiting screen giving up, does not stop a verification that already started on the phone; that verification can still finish and reach your webhook. How long a code stays valid is decided by the service, not by the SDK. That only one device uses a code is enforced by the service; the checks in the browser alone do not guarantee it. The phone does not receive `customer-id`, so a verification completed through the code is submitted without it. The computer is recognized by its pointer, not its screen size: a computer with only a touch screen runs the verification directly.
 
-The access token must be issued for the same `environment` as the element.
+The phone uses the same access token, so it must stay valid until the phone submits the verification, and it must be issued for the environment the SDK runs in.
 
 `userId` is the onboarding's identity, including the one the backend created when you passed no `user-id`.
 ## Become Button events

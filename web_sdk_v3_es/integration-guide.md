@@ -8,9 +8,11 @@ Contenido:
 
 - [Cómo funciona una integración](#como-funciona-una-integracion)
 - [Requisitos previos](#requisitos-previos)
+- [ID de usuario e ID de cliente](#id-de-usuario-e-id-de-cliente)
 - [Generar el access token](#generar-el-access-token)
 - [Validación del token y seguridad](#validacion-del-token-y-seguridad)
 - [Ejecutar el SDK](#ejecutar-el-sdk)
+- [Capacidades opcionales](#capacidades-opcionales)
 - [Ejemplo: flujo por WhatsApp](#ejemplo-flujo-por-whatsapp)
 - [Notificación por webhook](#notificacion-por-webhook)
 - [Obtener los resultados de la transacción](#obtener-los-resultados-de-la-transaccion)
@@ -61,7 +63,8 @@ El SDK no devuelve los resultados de la transacción a tu página, y el webhook 
 | Credenciales asignadas | Las credenciales de API asignadas a tu cuenta | Become | Solo en tu backend, para solicitar el access token. Nunca las pongas en una página, un script o un enlace |
 | ID de contrato | Identifica tu contrato y su configuración (flujos, colores, logo, textos) | Tu contrato, gestionado en el Dashboard | Atributo `contract-id`, parámetro de URL `contractId` |
 | Access token | Un JWT que autoriza la verificación | La solicitud de token descrita abajo | Atributo `access-token`, parámetro de URL `accessToken` |
-| ID de usuario | Tu identificador de la persona que se verifica | Tu sistema | Atributo `user-id`, parámetro de URL `userId`. Opcional en verificación, requerido en reverificación |
+| ID de usuario | Identifica un onboarding: un valor nuevo para cada onboarding. La reverificación usa el del onboarding que vuelve a comprobar. Ver [ID de usuario e ID de cliente](#id-de-usuario-e-id-de-cliente) | Tu sistema | Atributo `user-id`, parámetro de URL `userId`. Opcional en verificación, requerido en reverificación |
+| ID de cliente | Opcional. Tu identificador del cliente, el mismo en todos sus onboardings | Tu sistema | Atributo `customer-id`, parámetro de URL `customerId` |
 | Flujo | Qué verificación ejecutar | Tu caso de uso | `flow`: `onboarding` (verificación) o `reverification` |
 | Webhook | La URL de tu servidor que recibe la notificación de finalización | Configurado en el backend para tu contrato | No es un valor del SDK. Ver [Notificación por webhook](#notificacion-por-webhook) |
 | URL de redirección | Opcional. A dónde va el navegador cuando la persona termina | Tu aplicación | Atributo `redirect-url`, parámetro de URL `redirectUrl` |
@@ -69,14 +72,40 @@ El SDK no devuelve los resultados de la transacción a tu página, y el webhook 
 
 ### Elige el flujo
 
-El SDK soporta dos flujos:
+El SDK tiene dos flujos de verificación:
 
 | Flujo | Valor de `flow` | Úsalo para | `user-id` |
 |-------|-----------------|------------|-----------|
-| Verificación | `onboarding` (por defecto) | Verificar a una persona por primera vez | Opcional. Si falta, el backend genera uno. Pasa el tuyo si después necesitas relacionar la transacción con tu usuario |
-| Reverificación | `reverification` | Volver a comprobar a una persona ya verificada | Requerido. El startup falla sin él |
+| Verificación | `onboarding` (por defecto) | Verificar a una persona por primera vez | Opcional. Un valor nuevo para cada onboarding. Si falta, el backend genera uno |
+| Reverificación | `reverification` | Volver a comprobar a una persona ya verificada | Requerido: el `user-id` de su onboarding. El startup falla sin él |
 
-Cualquier valor de `flow` distinto de `reverification` ejecuta `onboarding`.
+Un tercer valor, `ocr`, lee los datos de un documento cuando tu contrato lo habilita. Ver [Capacidades opcionales](#capacidades-opcionales). Cualquier otro valor de `flow` ejecuta `onboarding`.
+
+<a id="id-de-usuario-e-id-de-cliente"></a>
+### ID de usuario e ID de cliente
+
+Dos valores opcionales relacionan una verificación con tus propios registros. Identifican cosas distintas, y uno no reemplaza al otro.
+
+| | `user-id` | `customer-id` |
+|---|---|---|
+| Identifica | Un onboarding, y la identidad que crea | A tu cliente, en todos sus onboardings |
+| Valor por onboarding | Un valor nuevo cada vez. El onboarding se detiene con `USER_ALREADY_EXISTS` cuando tu compañía ya tiene una identidad activa con ese valor | El mismo valor cada vez para el mismo cliente |
+| Si se omite | El backend genera uno. El evento `result` y los resultados de la transacción lo traen | No se envía nada. La verificación no cambia |
+| En reverificación | Requerido: el `user-id` del onboarding que vuelves a comprobar | Opcional |
+
+`customer-id` solo asocia verificaciones entre sí en Become. No agrega comprobaciones, no cambia los pasos y no reemplaza a `user-id`. El SDK lo envía como `customer_id` con los envíos de onboarding y de reverificación.
+
+Ejemplo: un cliente, identificado en tu sistema como `1234567890`, hace tres onboardings, A, B y C:
+
+| Onboarding | `user-id` | `customer-id` |
+|---|---|---|
+| A | `onboarding-A` | `1234567890` |
+| B | `onboarding-B` | `1234567890` |
+| C | `onboarding-C` | `1234567890` |
+
+Cada onboarding tiene su propio `user-id`. Los tres comparten el `customer-id`, que los asocia con el mismo cliente. Usa cualquier identificador que tu sistema tenga para el cliente. No tiene que ser un número de documento.
+
+En contratos con la consulta de estado KYC, `user-id` también es requerido en onboarding. Ver [Capacidades opcionales](#capacidades-opcionales).
 
 ---
 
@@ -148,11 +177,14 @@ Inicia el SDK con los valores de los requisitos previos:
   contract-id="contract_123"
   access-token="eyJhbGciOiJIUzI1NiIs..."
   user-id="USER456"
+  customer-id="CUSTOMER789"
   flow="onboarding"
   locale="es"
   redirect-url="https://myapp.com/thank-you"
 ></become-kyc-sdk>
 ```
+
+`user-id` y `customer-id` son opcionales en onboarding. Usa un `user-id` nuevo para cada onboarding, y el mismo `customer-id` para todos los onboardings del mismo cliente. Ver [ID de usuario e ID de cliente](#id-de-usuario-e-id-de-cliente).
 
 Para reverificación, configura `flow="reverification"` y el `user-id` de la persona ya verificada.
 
@@ -178,6 +210,19 @@ Ten en cuenta:
 - `result` significa que la API aceptó el envío de la verificación. `payload.data` es la respuesta a ese envío. No es el resultado de la transacción. Obtén el resultado en la [etapa 4](#obtener-los-resultados-de-la-transaccion).
 - Abrir `redirect-url` es una navegación del navegador. También ocurre tras un error final, así que llegar ahí no significa que la verificación tuvo éxito.
 - El Become Button reporta los mismos finales con sus eventos `become:*`. La página alojada no emite eventos a tu aplicación. Ver [events.md](events.md).
+
+---
+
+<a id="capacidades-opcionales"></a>
+## Capacidades opcionales
+
+Estas capacidades dependen de tu contrato. Una integración estándar no las necesita, y ninguna cambia los pasos anteriores. Para habilitar una en tu contrato, contacta al soporte de Become.
+
+| Capacidad | Qué hace | Qué cambia en tu integración |
+|-----------|----------|------------------------------|
+| [Verificación por QR](events.md#verificacion-por-qr) | Un computador muestra un código QR. La persona lo escanea y completa el onboarding en su celular, y el computador reporta cómo terminó | Nada que agregar a tu página, botón o enlace. Maneja los [códigos de error](events.md#codigos-de-error) `QR_*`. El access token debe seguir vigente hasta que el celular envíe la verificación |
+| Lectura de documento (`flow="ocr"`) | Lee los datos de un documento y los entrega en el [evento `ocr`](events.md#payload-de-ocr) | Configura `flow="ocr"`. Sin la opción en el contrato, el startup falla |
+| Consulta de estado KYC | Antes de empezar el onboarding, comprueba si el usuario puede iniciar, por ejemplo tras demasiados intentos fallidos | `user-id` pasa a ser requerido en onboarding. Un usuario que no puede iniciar recibe `KYC_BLOCKED`. Ver [códigos de error](events.md#codigos-de-error) |
 
 ---
 
@@ -222,6 +267,7 @@ link.search = new URLSearchParams({
   contractId,
   accessToken,
   userId, // te permite relacionar la transacción con esta conversación
+  customerId, // opcional: el mismo en todas las verificaciones de este cliente
   flow: 'onboarding',
   locale: 'es',
   redirectUrl: 'https://wa.me/15551234567',
@@ -346,7 +392,7 @@ La solicitud, sus parámetros, la autenticación y el formato de la respuesta es
 
 | Etapa | Responsable | Se encarga de |
 |-------|-------------|---------------|
-| Requisitos previos | Tu backend | Guardar las credenciales asignadas, solicitar el access token, elegir `flow` y `user-id` |
+| Requisitos previos | Tu backend | Guardar las credenciales asignadas, solicitar el access token, elegir `flow`, `user-id` y, opcionalmente, `customer-id` |
 | Ejecución del SDK | SDK de Become | Ejecutar el flujo en el navegador y enviar la verificación |
 | Validación final del token | API de Become | Validar el token cuando recibe el envío de la verificación |
 | Notificación por webhook | Backend de Become | Avisar a tu servidor de que los resultados están listos |

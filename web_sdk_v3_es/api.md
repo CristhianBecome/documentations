@@ -41,8 +41,8 @@ Configúralos como atributos HTML, o con `setAttribute()` antes o después de a�
 |----------|-----------|---------|---------|
 | `contract-id` | Sí | | Identificador del contrato |
 | `access-token` | Sí | | Token de acceso JWT, generado por tu backend. Ver [Generar el access token](integration-guide.md#generar-el-access-token) |
-| `user-id` | En `reverification` | | Identificador de usuario |
-| `customer-id` | | | Identificador de cliente. Si está presente, se envía como `customer_id` con la verificación |
+| `user-id` | En `reverification` | | Identifica un onboarding: un valor nuevo para cada uno. Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente) |
+| `customer-id` | | | Tu identificador del cliente, el mismo en todos sus onboardings. Si está presente, se envía como `customer_id` con la verificación. Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente) |
 | `flow` | | `onboarding` | `onboarding`, `reverification`, `ocr` |
 | `locale` | | `es` | Locale de los textos. Ver [Textos y locales](customization.md#textos-y-locales) |
 | `country` | | | Código ISO 3166 alpha-2, o una lista separada por comas. Ver [Valores de runtime](#valores-de-runtime) |
@@ -56,10 +56,9 @@ Configúralos como atributos HTML, o con `setAttribute()` antes o después de a�
 | `webhook-url` | | | Alternativa temporal al webhook configurado en el backend. No recomendado. Ver [Valores de runtime](#valores-de-runtime) |
 | `mode` | | `embed` | `embed`, `overlay`, `fullscreen`. `overlay` y `fullscreen` se pintan en su propia capa en la parte superior de la página, no donde está el tag. Ver [web-sdk.md](web-sdk.md) |
 | `theme-mode` | | `light` | `light`, `dark`, `system`. Un valor inválido usa `light` |
-| `qr` | | | `desktop` o `handoff`. Solo para `onboarding`: `reverification` y `ocr` lo ignoran, empiezan en este dispositivo y emiten un `become-kyc:warning`. Si se omite, o con cualquier otro valor, la verificación empieza en este dispositivo. `desktop` muestra un código QR en un computador, con un botón para continuar en este dispositivo; un teléfono empieza de inmediato. `handoff` muestra solo el código QR y no empieza la verificación aquí. Preview lo ignora. El código abre esta página alojada con los mismos parámetros, incluido el access token, sin `qr`, y con un intento de un solo uso: sirve en un celular, una vez. La verificación corre en el celular; este dispositivo espera y reporta el resultado (`userFinished` o un error `QR_*`, ver [Verificación por QR](events.md#verificación-por-qr)). En `embed` y `overlay` la pantalla muestra el mismo control de cierre que el flujo, en `desktop` y en `handoff`. Cerrarla emite `exitedSdk`. `fullscreen` no tiene control de cierre |
 | `loading-text` | | `Cargando...` | Texto bajo el spinner mientras carga la configuración |
 
-**Alias.** Cada atributo también se lee con su nombre camelCase: `contractId`, `accessToken`, `userId`, `customerId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`, `qr`. Los nombres de atributos HTML no distinguen mayúsculas, así que `themeMode` y `thememode` son el mismo atributo. Cuando el atributo kebab-case está presente, tiene precedencia.
+**Alias.** Cada atributo también se lee con su nombre camelCase: `contractId`, `accessToken`, `userId`, `customerId`, `flowType`, `locale`, `redirectUrl`, `webhookUrl`, `phoneNumberEnc`, `country`, `state`, `docType`, `nationalIdType`, `nationalIdTypeChoices`, `documentNumber`, `mode`, `themeMode`. Los nombres de atributos HTML no distinguen mayúsculas, así que `themeMode` y `thememode` son el mismo atributo. Cuando el atributo kebab-case está presente, tiene precedencia.
 
 **Cambiar atributos después del inicio.** `theme-mode` cambia la paleta en el lugar. Cambiar cualquier otro atributo de la tabla reinicia el elemento: se cierra el flujo abierto y la verificación empieza de nuevo desde el primer paso con los nuevos valores. Quitar el elemento de la página y volver a añadirlo también empieza de nuevo.
 
@@ -120,7 +119,7 @@ Renderiza un botón y abre el flujo cuando se hace click. Ejecuta el mismo flujo
 
 ### Atributos
 
-El botón lee los mismos atributos de runtime que `<become-kyc-sdk>` (`contract-id`, `access-token`, `user-id`, `customer-id`, `flow`, `locale`, `country`, `state`, `doc-type`, `national-id-type`, `national-id-type-choices`, `document-number`, `phone-number-enc`, `redirect-url`, `webhook-url`, `theme-mode`, `qr`), con estas diferencias y añadidos:
+El botón lee los mismos atributos de runtime que `<become-kyc-sdk>` (`contract-id`, `access-token`, `user-id`, `customer-id`, `flow`, `locale`, `country`, `state`, `doc-type`, `national-id-type`, `national-id-type-choices`, `document-number`, `phone-number-enc`, `redirect-url`, `webhook-url`, `theme-mode`), con estas diferencias y añadidos:
 
 | Atributo | Default | Descripción |
 |----------|---------|-------------|
@@ -227,7 +226,6 @@ La página alojada lee los mismos valores de runtime como query parameters. Usa 
 | `redirectUrl` | | `redirect-url` |
 | `webhookUrl` | | `webhook-url` |
 | `themeMode` | | `theme-mode` |
-| `qr` | | `qr` |
 | `externaltxid` | | Solo página alojada. ID de transacción externa, para trazabilidad |
 
 `mode` es siempre `fullscreen` en la página alojada. La página no emite eventos del navegador a tu aplicación. El navegador sigue `redirectUrl`, y tu servidor se entera de la finalización por la [notificación por webhook](integration-guide.md#notificacion-por-webhook). Ver [hosted-web.md](hosted-web.md).
@@ -241,8 +239,8 @@ Reglas que aplican a los atributos y a los parámetros de la página alojada.
 | Valor | Regla |
 |-------|-------|
 | `flow` | `reverification` y `ocr` se reconocen. Cualquier otro valor ejecuta `onboarding`. `ocr` solo corre si el contrato lo habilita. Si el contrato no lo habilita, el inicio falla y no corre onboarding |
-| `user-id` | Opcional en `onboarding`; el backend genera uno cuando falta. Requerido en `reverification`, donde el inicio falla sin él. Opcional en `ocr`, donde se envía vacío cuando falta. Cuando está presente, el inicio lo verifica contra las identidades de tu compañía: onboarding se detiene con `USER_ALREADY_EXISTS` si ya tiene una, y reverificación se detiene con `USER_NOT_FOUND` si no tiene ninguna. Las identidades de otras compañías no cuentan |
-| `customer-id` | Opcional. Si está presente, `newIdentity` y la reverificación lo envían como `customer_id`. Si se omite, esas peticiones no cambian |
+| `user-id` | Opcional en `onboarding`; el backend genera uno cuando falta. Requerido en `reverification`, donde el inicio falla sin él. Opcional en `ocr`, donde se envía vacío cuando falta. Cuando está presente, el inicio lo verifica contra las identidades de tu compañía: onboarding se detiene con `USER_ALREADY_EXISTS` si ya tiene una, y reverificación se detiene con `USER_NOT_FOUND` si no tiene ninguna. Las identidades de otras compañías no cuentan. Usa un valor nuevo para cada onboarding |
+| `customer-id` | Opcional. Asocia verificaciones del mismo cliente: mantenlo igual en todos sus onboardings. Si está presente, `newIdentity` y la reverificación lo envían como `customer_id`; OCR no. Si se omite, esas peticiones no cambian. No agrega comprobaciones y no reemplaza a `user-id` |
 | `country` | Un código válido omite el paso de país. Varios códigos (`CO,MX`) limitan el paso de país a esos. Los códigos inválidos se descartan con un `become-kyc:warning` |
 | `doc-type` | Un tipo válido omite el paso de tipo de documento. Varios tipos limitan el paso a esos. Los tipos inválidos se descartan con un warning |
 | `state` | Se usa solo cuando el país es `US` y el código es un estado válido de EE. UU. En otro caso se descarta con un warning |
@@ -364,7 +362,7 @@ Las URL de imagen, incluida `logo.url`, deben ser `http(s)://`, una ruta relativ
 
 ### `texts`
 
-Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Los namespaces son `intro`, `atdp`, `contactValidation`, `documentType`, `countrySelection`, `capture`, `liveness`, `result`, `errors`, `confirmation`, `common` y `faceliveness`. Edítalos en el Dashboard; un valor de `setConfig()` reemplaza un string. El namespace `qr` (`desktopTitle`, `desktopBody`, `handoffTitle`, `handoffBody`, `continueHere`, `codeLabel`) se reemplaza con `setConfig()`. Una clave que el SDK ya no lee se ignora, así que una configuración anterior sigue cargando. Ver [Textos y locales](customization.md#textos-y-locales).
+Textos por locale, y luego por namespace: `texts.<locale>.<namespace>.<key>`. Los namespaces son `intro`, `atdp`, `contactValidation`, `documentType`, `countrySelection`, `capture`, `liveness`, `result`, `errors`, `confirmation`, `common` y `faceliveness`. Edítalos en el Dashboard; un valor de `setConfig()` reemplaza un string. El namespace `qr` (`desktopTitle`, `desktopBody`, `handoffTitle`, `handoffBody`, `continueHere`, `codeLabel`, `invalidate`, `newCode`) se reemplaza con `setConfig()`. Una clave que el SDK ya no lee se ignora, así que una configuración anterior sigue cargando. Ver [Textos y locales](customization.md#textos-y-locales).
 
 ### `ui`
 

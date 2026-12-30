@@ -154,6 +154,7 @@ Se emite cuando la API acepta el envío de la verificación. `data` es la respue
 }
 ```
 
+<a id="payload-de-ocr"></a>
 #### Payload de `ocr`
 
 Se emite una vez, después de que la API de verificación acepta la petición OCR (HTTP 200). No se emite con el reconocimiento solo, ni cuando la API responde otro estado o la petición falla. `document` omite los campos que el reconocedor no devolvió. `mrz` y `barcode` se omiten cuando esa fuente no se leyó. `fullName` une `firstName` y `lastName` con un espacio y no forma parte de la petición enviada a la API. Las fechas son `YYYY-MM-DD` solo cuando el día, el mes y el año se leyeron del documento. `mrz.verified` es el resultado de los dígitos de control del MRZ, no una verificación de identidad. Las imágenes son JPEG en base64 sin prefijo `data:`, o `null`. `faceImage` es el retrato impreso en el documento.
@@ -278,6 +279,12 @@ Emitido para errores fatales o de bloqueo. Despachado como `CustomEvent` separad
 - `CONTAINER_TOO_SMALL` — El elemento es más pequeño de lo que el flujo necesita para mostrarse. El evento trae también `size`, `minimum` y `recommended`, cada uno `{ width, height }` en píxeles. Se emite una vez cada vez que el elemento se vuelve demasiado pequeño, y el flujo continúa solo cuando es lo bastante grande. Ver [Layout](web-sdk.md#layout).
 - `401` — El envío de la verificación no fue autorizado (HTTP 401). La API valida el access token en esta etapa, así que un token expirado o inválido se reporta aquí. Esto no significa por sí solo que el usuario final escribió una credencial errónea. `data` es el cuerpo de respuesta cuando el transport lo proveyó. Ver [Validación del token y seguridad](integration-guide.md#validacion-del-token-y-seguridad).
 - `RESULT_FAILED` — El flujo terminó en un error. Se emite cuando la persona cierra la pantalla de error final, justo antes de `userFinished`.
+- `QR_SESSION_INVALID` — El servicio de intentos QR rechazó el access token. `status` 401: la petición no llevaba un token Bearer válido. `status` 403: el token es inválido, expiró o se emitió para otro entorno (revisa que `environment` coincida con el token). No se reintenta. Ver [Verificación por QR](#verificación-por-qr).
+- `QR_EXPIRED` — El código QR venció antes de que terminara la verificación, o ya no existe (`status` 404).
+- `QR_FAILED` — La verificación en el celular falló. `failureReason` es el motivo que reportó el celular; `retryable` indica si un intento nuevo puede tener éxito.
+- `QR_CANCELLED` — El intento QR se canceló. `retryable` es true cuando la persona invalidó el código en el computador: se puede generar un código nuevo.
+- `QR_STATUS_UNAVAILABLE` — El computador no pudo confirmar cómo terminó la verificación del celular, y la persona eligió cancelar. No significa que la verificación falló: consulta los resultados con la API.
+- `QR_CREATE_FAILED` — No se pudo crear el código QR. `retryable` es true cuando el servicio no estaba disponible.
 
 La frase de usuario final no es este payload. `<become-kyc-sdk>` muestra la frase del catálogo (`errors.startup`). HTTP 401 y HTTP 403 usan la frase de autorización. El número de status y cuerpo de respuesta se quedan en este evento. Override la frase con `setConfig({ texts })` antes de que el elemento empiece.
 
@@ -295,13 +302,24 @@ Emitido para warnings de inicialización no críticos.
 
 ---
 
+<a id="verificacion-por-qr"></a>
 ## Verificación por QR
 
-Con `qr="desktop"` o `qr="handoff"`, `<become-kyc-sdk>` y `<become-button>` muestran un código QR. La persona lo escanea y hace la verificación en el celular. El computador no participa: espera y reporta cómo terminó la verificación del celular.
+La verificación por QR permite que una persona que abre la verificación en un computador la complete en su celular. Es opcional y está desactivada salvo que tu contrato la habilite. Es útil cuando las personas empiezan en un computador que puede no tener cámara, o tener una peor que la de su celular.
 
-QR solo está disponible para `onboarding`: sus resultados te llegan por webhook o la API, no por los eventos del celular. `reverification` y `ocr` entregan su resultado en eventos del dispositivo que los ejecutó, así que con `qr` empiezan en este dispositivo como siempre, y `become-kyc:warning` indica que `qr` se ignoró.
+**Cómo se activa.** QR es una configuración del contrato que administra Become; ningún atributo ni valor de `setConfig()` lo activa o desactiva. Pide a soporte que lo habilite en tu contrato. Tu integración no cambia: `<become-kyc-sdk>`, `<become-button>` y la página alojada muestran el código cuando el contrato lo tiene activo.
 
-Cada código sirve una vez. El primer celular que lo abre lo usa; un segundo escaneo, o recargar la página en el celular, muestra que el código ya se usó.
+**Quién ve el código.** Un computador, un dispositivo con mouse o trackpad, muestra un código QR en lugar de iniciar la verificación. Un celular o tablet que abre la misma página hace la verificación directamente, sin código.
+
+**El paso al celular.** La persona escanea el código con la cámara del celular. El celular abre la página alojada con los valores de tu integración (`contract-id`, `access-token`, `user-id`, `flow`, `locale`, `country`, `doc-type`, `redirect-url` y el resto, excepto `customer-id`: ver las limitaciones más abajo) y hace la verificación allí. Cuando el celular termina, le pide a la persona volver a su computador (texto `result.qr.successMessage`) y abre `redirect-url` si lo configuraste. Mientras tanto, el computador espera y reporta cómo terminó la verificación del celular.
+
+QR solo está disponible para `onboarding`: sus resultados te llegan por webhook o la API, no por los eventos del celular. `reverification` y `ocr` entregan su resultado en eventos del dispositivo que los ejecutó, así que siempre empiezan en el dispositivo que los abrió, sin código.
+
+Por defecto el computador también ofrece **Continuar en este dispositivo**, para que la persona se verifique en el computador. El contrato puede desactivarlo: el computador muestra entonces solo el código, y la verificación nunca empieza ahí.
+
+Cada código es un intento. El celular que lo abre primero lo conserva: recargar en ese celular continúa la misma verificación. Otro dispositivo que abre el mismo código ve que ya se abrió en otro dispositivo. Un código que terminó no se puede volver a abrir.
+
+Bajo el código, dos botones de ícono ayudan: uno muestra el código más grande (**Ampliar código QR**), el otro copia el enlace que contiene el código (**Copiar enlace**), por ejemplo para abrirlo en el celular de otra forma. Ese enlace lleva el access token, igual que el código.
 
 Qué muestra y emite el computador:
 
@@ -313,21 +331,26 @@ Qué muestra y emite el computador:
 | Falló | Una pantalla final | `become-kyc:error` `QR_FAILED` |
 | El código venció | Una pantalla final | `become-kyc:error` `QR_EXPIRED` |
 | El código se canceló | Una pantalla final | `become-kyc:error` `QR_CANCELLED` |
+| El código se invalidó en el computador | Una pantalla final | `become-kyc:error` `QR_CANCELLED` con `retryable: true` |
 | Token rechazado | Una pantalla final | `become-kyc:error` `QR_SESSION_INVALID` |
 
-Cada resultado se emite una vez. Cerrar una pantalla final emite `exitedSdk`.
+Cada resultado se emite una vez por código, en cuanto el computador lo conoce. Cerrar una pantalla final emite `exitedSdk`.
 
-El cierre es el mismo que tras un onboarding local: `result` y `userFinished` traen los mismos campos, y su `data` es la respuesta de `newIdentity` (`code`, `message`, `url_resource`, `user_id`) de la identidad que creó o usó el celular. Solo `executionMode` los distingue. Luego espera el [webhook](integration-guide.md#webhook-notification) o [consulta los resultados de la transacción](integration-guide.md#retrieve-the-transaction-results) con ese `userId`.
+**Código nuevo.** Tras `QR_EXPIRED`, `QR_CANCELLED`, o un `QR_FAILED` con `retryable: true`, la pantalla final ofrece **Generar nuevo código**. Un código nuevo es un intento nuevo con su propio resultado; un código que terminó nunca se reutiliza. Por eso el mismo elemento puede emitir un error `QR_*` y después `result` y `userFinished` del siguiente código. Trata un error `QR_*` como el fin de ese código. La sesión termina con `userFinished` o `exitedSdk`.
+
+**Invalidar código.** Cuando un código lleva sin abrirse el tiempo que define tu contrato (5 minutos por defecto), el computador ofrece **Invalidar código**. Primero revisa el código. Si nadie lo abrió, el código se cancela y el computador emite `QR_CANCELLED` con `retryable: true`. Si un celular lo abrió mientras tanto, no se cancela nada y el computador muestra la pantalla de espera. El computador nunca cancela un código que un celular abrió.
+
+El cierre es el mismo que tras un onboarding local: `result` y `userFinished` traen los mismos campos, y su `data` es la respuesta de `newIdentity` (`code`, `message`, `url_resource`, `user_id`) de la identidad que creó o usó el celular. Solo `executionMode` los distingue. Luego espera el [webhook](integration-guide.md#notificacion-por-webhook) o [consulta los resultados de la transacción](integration-guide.md#obtener-los-resultados-de-la-transaccion) con ese `userId`.
 
 El computador revisa el código cada pocos segundos. Si el servicio no responde tras varios reintentos, la persona ve **Volver a consultar** y **Cancelar**. Volver a consultar revisa el mismo código. Cancelar termina el código y emite el resultado que pudo confirmar (`QR_CANCELLED`, `QR_FAILED`, o `userFinished` si el celular ya había terminado); si no pudo confirmar ninguno, `QR_STATUS_UNAVAILABLE`. Luego `exitedSdk`.
 
-Con `qr="desktop"`, **Continuar en este dispositivo** siempre se ofrece. Al elegirlo se revisa primero la cámara del computador. Sin cámara, o sin permiso, la persona ve qué hacer, **Reintentar** y **Volver al código QR**; mientras tanto el código sigue válido y se vuelve a mostrar el mismo. Cuando una cámara funciona, el código se cancela para que el celular ya no pueda usarlo, y la verificación empieza en el computador. Si un celular ya abrió el código, lo conserva: el computador muestra entonces la pantalla de espera.
+Cuando el contrato lo permite, se ofrece **Continuar en este dispositivo**. Al elegirlo se revisa primero la cámara del computador. Sin cámara, o sin permiso, la persona ve qué hacer, **Reintentar** y **Volver al código QR**; mientras tanto el código sigue válido y se vuelve a mostrar el mismo. Cuando una cámara funciona, el código se cancela para que el celular ya no pueda usarlo, y la verificación empieza en el computador. Si un celular ya abrió el código, lo conserva: el computador muestra entonces la pantalla de espera.
 
-Mientras un código está vigente, recargar o cerrar la página pide confirmación, cuando el navegador lo permite. Tras recargar se vuelve a mostrar el mismo código mientras siga sirviendo, o uno nuevo si terminó. Salir cancela un código que nadie abrió todavía, en la medida en que el navegador deje salir la petición.
+Mientras un código está vigente, recargar o cerrar la página pide confirmación, cuando el navegador lo permite. Recargar no es cancelar: con los mismos atributos se vuelve a mostrar el mismo código mientras siga sirviendo, o uno nuevo si terminó. Cerrar el SDK (su control de cierre, o retirar el elemento) cancela un código que nadie abrió todavía, en la medida en que el navegador deje salir la petición. Cerrar la pestaña no lo cancela: ese código sigue válido hasta que el servicio lo vence.
 
-**Limitaciones.** El computador y el celular no se comunican entre sí. Cerrar la página del computador, o que su pantalla de espera se rinda, no detiene una verificación que ya empezó en el celular; esa verificación puede terminar y llegar a tu webhook. El servicio, no el SDK, decide cuánto tiempo es válido un código.
+**Limitaciones.** El computador y el celular no se comunican entre sí. Cerrar la página del computador, o que su pantalla de espera se rinda, no detiene una verificación que ya empezó en el celular; esa verificación puede terminar y llegar a tu webhook. El servicio, no el SDK, decide cuánto tiempo es válido un código. Que un solo dispositivo use un código lo garantiza el servicio; las comprobaciones del navegador por sí solas no lo garantizan. El celular no recibe `customer-id`, así que una verificación completada con el código se envía sin él. El computador se reconoce por su puntero, no por el tamaño de pantalla: un computador con solo pantalla táctil hace la verificación directamente.
 
-El access token debe estar emitido para el mismo `environment` del elemento.
+El celular usa el mismo access token, así que debe seguir vigente hasta que el celular envíe la verificación, y estar emitido para el entorno en que corre el SDK.
 
 `userId` es la identidad del onboarding, incluida la que creó el backend cuando no pasaste `user-id`.
 ## Eventos del Become Button

@@ -25,7 +25,8 @@ Todos los parámetros se pasan como query parameters de la URL. Codifica cada va
 
 | Parámetro | Descripción | Valores |
 |-----------|-------------|---------|
-| `userId` | Identificador de usuario | Opcional en onboarding, requerido en reverification |
+| `userId` | Identifica este onboarding. Usa un valor nuevo para cada uno | Opcional en onboarding, requerido en reverification. Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente) |
+| `customerId` | Tu identificador del cliente, el mismo en todos sus onboardings | Opcional. Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente) |
 | `flow` | Tipo de flujo | `onboarding` (default, verificación), `reverification` |
 | `locale` | Locale de idioma | `es` (default). Ver [Textos y locales](customization.md#textos-y-locales) |
 | `country` | Código de país ISO 3166 | Omite selección de país |
@@ -48,6 +49,7 @@ link.search = new URLSearchParams({
   contractId,
   accessToken,
   userId,
+  customerId, // opcional: el mismo en todas las verificaciones de este cliente
   flow: 'onboarding',
   locale: 'es',
   redirectUrl: 'https://myapp.com/thank-you',
@@ -64,6 +66,7 @@ El enlace lleva el access token. Envíalo solo a la persona que se verifica. Par
 - Cuando la API acepta la verificación y `redirectUrl` está configurado, la página alojada navega el navegador a esa URL. Si la página sigue abierta cuando la persona cierra la pantalla de resultado, navega a `redirectUrl` de nuevo. Sin `redirectUrl`, la pantalla de éxito no tiene botón de finalizar: nada lo seguiría, así que queda como la última pantalla.
 - Cuando la persona cierra la pantalla de error final, el navegador también navega a `redirectUrl`. Una falla de startup o la persona saliendo del flujo no navega allí. Llegar a `redirectUrl` no significa que la verificación tuvo éxito.
 - La persona pasa por el mismo flujo de verificación que en el web component.
+- Cuando tu contrato tiene la [verificación por QR](events.md#verificacion-por-qr) activa, un enlace abierto en un computador muestra un código QR, y la persona continúa en su celular. La página no emite eventos, así que sigue el resultado con el webhook.
 - Lenguaje visual, colores, y densidad vienen de la configuración pública del contrato en el Dashboard, las mismas opciones que el web component. No son parámetros de URL. Ver [customization.md](customization.md).
 
 ## Después de la verificación
@@ -81,8 +84,8 @@ https://websdk.svi.becomedigital.net/?contractId=contract_123&accessToken=eyJhbG
 
 ## Notas
 
-- `userId` es opcional en `onboarding`. Si no se provee, el backend genera un UUID. Pasa el tuyo si necesitas relacionar la transacción con tu usuario.
-- `userId` es requerido en `reverification` para matching.
+- `userId` identifica un onboarding: usa un valor nuevo para cada uno. Es opcional en `onboarding`; si no se provee, el backend genera un UUID. `customerId` es opcional y se mantiene igual en todos los onboardings de un cliente. Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente).
+- `userId` es requerido en `reverification`: el `userId` del onboarding que vuelves a comprobar.
 - `nationalIdType` es un subtipo de `national-id` específico de cada país (ej. `CC`, `CE`, `TI`, `PPT` en Colombia).
 - `redirectUrl` es la página que abre el navegador de la persona. No es un callback de JavaScript y no lleva el resultado.
 - `webhookUrl` es opcional y temporal. Prefiere el webhook configurado en el backend.

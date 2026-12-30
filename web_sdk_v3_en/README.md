@@ -26,7 +26,7 @@ The hosted page is a fullscreen link. It does not provide the custom elements' b
 
 The [integration guide](integration-guide.md) walks through these steps end to end, with a WhatsApp example.
 
-1. **Get the prerequisites.** Your assigned credentials, contract ID, and user ID. Your backend requests the access token: [Prerequisites](integration-guide.md#prerequisites).
+1. **Get the prerequisites.** Your assigned credentials and contract ID, and optionally a user ID and a customer ID: [User ID and customer ID](integration-guide.md#user-id-and-customer-id). Your backend requests the access token: [Prerequisites](integration-guide.md#prerequisites).
 2. **Choose a product** from the table above.
 3. **Load and start it** with your contract ID and access token: [web-sdk.md](web-sdk.md), [button.md](button.md), or [hosted-web.md](hosted-web.md).
 4. **Configure your contract** in the Dashboard: colors, logo, texts, and UI options. Override them on one page with `setConfig()`: [customization.md](customization.md).
@@ -41,12 +41,12 @@ Look up any attribute, method, configuration field, or type in the [API referenc
 
 | Document | Description |
 |----------|-------------|
-| [integration-guide.md](integration-guide.md) | End to end: prerequisites, access token, SDK execution, WhatsApp example, webhook, and result retrieval |
+| [integration-guide.md](integration-guide.md) | End to end: prerequisites, user and customer IDs, access token, SDK execution, optional capabilities, WhatsApp example, webhook, and result retrieval |
 | [web-sdk.md](web-sdk.md) | `<become-kyc-sdk>`: setup, display modes, layout, and lifecycle |
 | [button.md](button.md) | `<become-button>`: setup, button label, and `become:*` events |
 | [hosted-web.md](hosted-web.md) | Hosted URL parameters, redirect, and fullscreen behavior |
 | [customization.md](customization.md) | Dashboard and `setConfig()`, theme mode, colors, appearance, logo, texts, and status icons |
-| [events.md](events.md) | Event names and payloads for the web SDK and the button |
+| [events.md](events.md) | Event names and payloads for the web SDK and the button, and [QR verification](events.md#qr-verification) |
 | [troubleshooting.md](troubleshooting.md) | Startup failures, errors during the flow, and common issues |
 | [api.md](api.md) | Reference: attributes, properties, methods, URL parameters, configuration, events, and types |
 
@@ -86,3 +86,5 @@ Hosted link:
 ```
 https://websdk.svi.becomedigital.net/?contractId=contract_123&accessToken=eyJhbGciOiJIUzI1NiIs...&flow=onboarding&locale=es
 ```
+
+To link verifications to your records, add `user-id` (a new value for each onboarding) and, optionally, `customer-id` (the same for every onboarding of a customer). See [User ID and customer ID](integration-guide.md#user-id-and-customer-id). Options that depend on your contract, such as QR verification, are in [Optional capabilities](integration-guide.md#optional-capabilities).

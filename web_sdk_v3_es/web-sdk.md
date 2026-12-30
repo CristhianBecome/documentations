@@ -20,12 +20,15 @@ El script es autónomo. No se requiere instalación adicional.
   contract-id="contract_123"
   access-token="eyJhbGciOiJIUzI1NiIs..."
   user-id="USER456"
+  customer-id="CUSTOMER789"
   flow="onboarding"
   locale="es"
   country="CO"
   redirect-url="https://myapp.com/thank-you"
 ></become-kyc-sdk>
 ```
+
+`user-id` y `customer-id` son opcionales en onboarding: un `user-id` nuevo para cada onboarding, el mismo `customer-id` para el mismo cliente. Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente).
 
 ## Atributos
 
@@ -40,8 +43,9 @@ El script es autónomo. No se requiere instalación adicional.
 
 | Atributo | Descripción | Valores |
 |----------|-------------|---------|
-| `user-id` | Identificador de usuario | Opcional en `onboarding`, requerido en `reverification` |
-| `flow` | Tipo de flujo | `onboarding` (default, verificación), `reverification` |
+| `user-id` | Identifica este onboarding. Usa un valor nuevo para cada uno | Opcional en `onboarding`, requerido en `reverification`. Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente) |
+| `customer-id` | Tu identificador del cliente, el mismo en todos sus onboardings | Opcional. Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente) |
+| `flow` | Tipo de flujo | `onboarding` (default, verificación), `reverification`. `ocr` cuando tu contrato lo habilita. Ver [Capacidades opcionales](integration-guide.md#capacidades-opcionales) |
 | `locale` | Locale de idioma | `es` (default). Ver [Textos y locales](customization.md#textos-y-locales) |
 | `country` | Código de país ISO 3166 | Omite el paso de selección de país |
 | `doc-type` | Tipo de documento | `national-id`, `passport`, `driving-license` |
@@ -187,5 +191,6 @@ El indicador de progreso aparece en los pasos por los que la persona avanza. La 
 - [Guía de integración](integration-guide.md) — requisitos previos, ejemplo por WhatsApp, webhook y obtención de resultados.
 - [Personalización](customization.md) — colores, apariencia, logo, textos y opciones de UI.
 - [Eventos](events.md) — payloads y secuencias de eventos.
+- [Capacidades opcionales](integration-guide.md#capacidades-opcionales) — verificación por QR, lectura de documento y otras opciones que dependen de tu contrato.
 - [Referencia de API](api.md) — cada atributo, método y tipo.
 - [Troubleshooting](troubleshooting.md) — fallas de startup y problemas comunes.

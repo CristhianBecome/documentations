@@ -20,12 +20,15 @@ The script is self-contained. No additional installation is required.
   contract-id="contract_123"
   access-token="eyJhbGciOiJIUzI1NiIs..."
   user-id="USER456"
+  customer-id="CUSTOMER789"
   flow="onboarding"
   locale="es"
   country="CO"
   redirect-url="https://myapp.com/thank-you"
 ></become-kyc-sdk>
 ```
+
+`user-id` and `customer-id` are optional in onboarding: a new `user-id` for each onboarding, the same `customer-id` for the same customer. See [User ID and customer ID](integration-guide.md#user-id-and-customer-id).
 
 ## Attributes
 
@@ -40,8 +43,9 @@ The script is self-contained. No additional installation is required.
 
 | Attribute | Description | Values |
 |-----------|-------------|--------|
-| `user-id` | User identifier | Optional in `onboarding`, required in `reverification` |
-| `flow` | Flow type | `onboarding` (default, verification), `reverification` |
+| `user-id` | Identifies this onboarding. Use a new value for each one | Optional in `onboarding`, required in `reverification`. See [User ID and customer ID](integration-guide.md#user-id-and-customer-id) |
+| `customer-id` | Your identifier for the customer, the same across all of their onboardings | Optional. See [User ID and customer ID](integration-guide.md#user-id-and-customer-id) |
+| `flow` | Flow type | `onboarding` (default, verification), `reverification`. `ocr` when your contract enables it. See [Optional capabilities](integration-guide.md#optional-capabilities) |
 | `locale` | Language locale | `es` (default). See [Texts and locales](customization.md#texts-and-locales) |
 | `country` | ISO 3166 country code | Skips country selection step |
 | `doc-type` | Document type | `national-id`, `passport`, `driving-license` |
@@ -187,5 +191,6 @@ The progress indicator appears on the steps the person moves through. The openin
 - [Integration guide](integration-guide.md) — prerequisites, WhatsApp example, webhook, and result retrieval.
 - [Customization](customization.md) — colors, appearance, logo, texts, and UI options.
 - [Events](events.md) — payloads and event sequences.
+- [Optional capabilities](integration-guide.md#optional-capabilities) — QR verification, document reading, and other options that depend on your contract.
 - [API reference](api.md) — every attribute, method, and type.
 - [Troubleshooting](troubleshooting.md) — startup failures and common issues.

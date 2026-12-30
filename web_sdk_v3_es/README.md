@@ -26,7 +26,7 @@ La página alojada es un enlace a pantalla completa. No proporciona los eventos 
 
 La [guía de integración](integration-guide.md) recorre estos pasos de principio a fin, con un ejemplo por WhatsApp.
 
-1. **Reúne los requisitos previos.** Tus credenciales asignadas, el ID de contrato y el ID de usuario. Tu backend solicita el access token: [Requisitos previos](integration-guide.md#requisitos-previos).
+1. **Reúne los requisitos previos.** Tus credenciales asignadas y el ID de contrato, y opcionalmente un ID de usuario y un ID de cliente: [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente). Tu backend solicita el access token: [Requisitos previos](integration-guide.md#requisitos-previos).
 2. **Elige un producto** de la tabla de arriba.
 3. **Cárgalo e inícialo** con tu ID de contrato y access token: [web-sdk.md](web-sdk.md), [button.md](button.md), o [hosted-web.md](hosted-web.md).
 4. **Configura tu contrato** en el Dashboard: colores, logo, textos y opciones de UI. Sobrescríbelos en una página con `setConfig()`: [customization.md](customization.md).
@@ -41,12 +41,12 @@ Consulta cualquier atributo, método, campo de configuración o tipo en la [refe
 
 | Documento | Descripción |
 |-----------|-------------|
-| [integration-guide.md](integration-guide.md) | De principio a fin: requisitos previos, access token, ejecución del SDK, ejemplo por WhatsApp, webhook y obtención de resultados |
+| [integration-guide.md](integration-guide.md) | De principio a fin: requisitos previos, IDs de usuario y de cliente, access token, ejecución del SDK, capacidades opcionales, ejemplo por WhatsApp, webhook y obtención de resultados |
 | [web-sdk.md](web-sdk.md) | `<become-kyc-sdk>`: configuración inicial, modos de visualización, layout y ciclo de vida |
 | [button.md](button.md) | `<become-button>`: configuración inicial, etiqueta del botón y eventos `become:*` |
 | [hosted-web.md](hosted-web.md) | Parámetros de la URL alojada, redirect y comportamiento fullscreen |
 | [customization.md](customization.md) | Dashboard y `setConfig()`, theme mode, colores, apariencia, logo, textos e íconos de estado |
-| [events.md](events.md) | Nombres y payloads de eventos para el Web SDK y el botón |
+| [events.md](events.md) | Nombres y payloads de eventos para el Web SDK y el botón, y la [verificación por QR](events.md#verificacion-por-qr) |
 | [troubleshooting.md](troubleshooting.md) | Fallas de startup, errores durante el flujo y problemas comunes |
 | [api.md](api.md) | Referencia: atributos, propiedades, métodos, parámetros de URL, configuración, eventos y tipos |
 
@@ -86,3 +86,5 @@ Enlace alojado:
 ```
 https://websdk.svi.becomedigital.net/?contractId=contract_123&accessToken=eyJhbGciOiJIUzI1NiIs...&flow=onboarding&locale=es
 ```
+
+Para relacionar verificaciones con tus registros, agrega `user-id` (un valor nuevo para cada onboarding) y, opcionalmente, `customer-id` (el mismo para todos los onboardings de un cliente). Ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente). Las opciones que dependen de tu contrato, como la verificación por QR, están en [Capacidades opcionales](integration-guide.md#capacidades-opcionales).

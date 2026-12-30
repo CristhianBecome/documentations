@@ -25,11 +25,11 @@ El bundle `<become-button>` es autónomo. No requiere `<become-kyc-sdk>`.
 ></become-button>
 ```
 
-Para reverificación, configura `flow="reverification"` y `user-id`.
+Para reverificación, configura `flow="reverification"` y `user-id`. Para relacionar la verificación con tus registros, agrega los opcionales `user-id` y `customer-id`: ver [ID de usuario e ID de cliente](integration-guide.md#id-de-usuario-e-id-de-cliente).
 
 ## Atributos
 
-El botón lee los mismos atributos de verificación que `<become-kyc-sdk>` (`contract-id`, `access-token`, `user-id`, `flow`, `locale`, `country`, `doc-type`, `redirect-url`, `webhook-url`, `theme-mode`, y el resto), más los suyos:
+El botón lee los mismos atributos de verificación que `<become-kyc-sdk>` (`contract-id`, `access-token`, `user-id`, `customer-id`, `flow`, `locale`, `country`, `doc-type`, `redirect-url`, `webhook-url`, `theme-mode`, y el resto), más los suyos:
 
 | Atributo | Descripción |
 |----------|-------------|
@@ -96,6 +96,7 @@ Estos eventos no entregan los resultados de la transacción. Obtenlos con la API
 
 - El botón abre el frame de la verificación al hacer click. Ver la [Referencia de API](api.md) para los headers que necesita ese frame.
 - Tras `become:userFinishedSdk` o `become:exitedSdk` el flujo se cierra y el botón puede abrirlo de nuevo.
+- Cuando tu contrato tiene la [verificación por QR](events.md#verificacion-por-qr) activa, el flujo abierto en un computador muestra un código QR, y la persona continúa en su celular.
 - Si `redirect-url` está configurado, el navegador lo abre tras `become:userFinishedSdk`, que también sigue a un error final. No se abre tras `become:exitedSdk`.
 - Los eventos se emiten en el elemento botón, no en `document.documentElement`.
 - Los nombres de eventos y payloads difieren del KYC Web Component (eventos `become-kyc:*`).
